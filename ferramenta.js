@@ -544,12 +544,13 @@ function desenharAjustes() {
 
   // fotos
   const slots = SLOTS_FOTO.filter(f => m.campos.includes(f));
-  // no post, as fotos extras (2ª, 3ª, 4ª) têm seu próprio campo
-  if (!ehCarrossel()) for (const f of slots.slice(1)) {
-    const j = +f.slice(4) - 1, url = E.fotos[f];
+  // no post com mais de uma foto, todas aparecem aqui em ordem (1ª, 2ª, 3ª...)
+  if (!ehCarrossel() && slots.length > 1) box.appendChild(el('span', { className: 'rot rot-fotos' }, 'Fotos deste modelo'));
+  if (!ehCarrossel() && slots.length > 1) for (const f of slots) {
+    const j = f === 'foto' ? 0 : +f.slice(4) - 1, url = E.fotos[f];
     const lab = el('label', { className: 'slot' });
     lab.innerHTML = `<span class="miniatura" style="${url ? `background-image:url(${url})` : ''}"></span>
-      <span class="texto"><b>${NOME_FOTO[j]}</b><span>${url ? 'Trocar' : 'Escolher (senão, repete uma das outras)'}</span></span>
+      <span class="texto"><b>${j === 0 ? '1ª foto' : NOME_FOTO[j]}</b><span>${url ? 'Trocar' : 'Escolher (senão, repete uma das outras)'}</span></span>
       <input type="file" accept="image/*">`;
     lab.querySelector('input').onchange = async e => { await definirFotoPost(f, e.target.files[0]); };
     box.appendChild(lab);
@@ -862,12 +863,13 @@ function montarInterface() {
       await new Promise(r => setTimeout(r, 250));
     }
     avisar(files.length > 1 ? `Pronto! ${files.length} imagens salvas em Downloads.` : 'Pronto! Imagem salva em Downloads.');
+    registrarBaixado?.(files);
   });
   const share = $('#compartilhar');
   share.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
   share.onclick = e => comBotao(e.currentTarget, async prog => {
     const files = await arquivosAtuais(prog);
-    try { await navigator.share({ files }); } catch (err) { if (err.name !== 'AbortError') throw err; }
+    try { await navigator.share({ files }); registrarBaixado?.(files); } catch (err) { if (err.name !== 'AbortError') throw err; }
   });
 
   // legenda do post (fica guardada neste aparelho)

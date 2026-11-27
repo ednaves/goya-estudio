@@ -16,6 +16,10 @@
     <button type="button" data-modo="story" aria-pressed="false"><i class="ic ic-story" aria-hidden="true"></i>Story</button>
     <button type="button" data-modo="carrossel" aria-pressed="false"><i class="ic ic-car" aria-hidden="true"></i>Carrossel</button>
   </nav>
+  <div class="barra-direita">
+    <button type="button" class="meus-posts" id="abrir-historico"><i class="ic-relogio" aria-hidden="true"></i>Meus posts</button>
+    <a class="credito" href="https://www.instagram.com/naves_edson/" target="_blank" rel="noopener">desenvolvido por <b>@naves_edson</b></a>
+  </div>
 </header>
 
 <main class="app">
@@ -72,12 +76,14 @@
         </div>
       </div>
     </div>
+    <div class="linha-previa">
     <p class="dica" id="dica" hidden>Arraste a foto para enquadrar · role para dar zoom</p>
-    <label class="alternar" id="alternar-grade">
-      <input type="checkbox" id="ver-grade" role="switch">
-      <span class="trilho" aria-hidden="true"></span>
-      Ver como fica na grade do perfil
-    </label>
+      <label class="alternar" id="alternar-grade">
+        <input type="checkbox" id="ver-grade" role="switch">
+        <span class="trilho" aria-hidden="true"></span>
+        Ver como fica na grade do perfil
+      </label>
+    </div>
 
     <div class="fita-wrap so-car">
       <div id="fita" class="fita" aria-label="Slides do carrossel"></div>
@@ -86,6 +92,7 @@
     <div class="publicar">
       <button type="button" id="baixar" class="principal grande">Baixar imagem</button>
       <button type="button" id="compartilhar" class="principal grande escuro" hidden>Enviar para o Instagram</button>
+      <button type="button" id="salvar" class="secundario grande-sec" title="Guarda este post em Meus posts para continuar depois">Salvar para continuar depois</button>
       <span class="medida" id="medida">1080 × 1350 px</span>
     </div>
   </section>
@@ -118,6 +125,20 @@
   <div id="janela-conteudo" class="janela-conteudo"></div>
 </dialog>
 
+<!-- Meus posts: salvos e baixados (ficam guardados neste navegador) -->
+<dialog id="janela-historico" class="janela" aria-labelledby="historico-titulo">
+  <div class="janela-topo">
+    <h2 id="historico-titulo">Meus posts</h2>
+    <div class="abas-historico" role="tablist">
+      <button type="button" role="tab" data-aba="salvo" aria-selected="true">Salvos</button>
+      <button type="button" role="tab" data-aba="baixado" aria-selected="false">Baixados</button>
+    </div>
+    <button type="button" class="fechar" id="fechar-historico" aria-label="Fechar">×</button>
+  </div>
+  <div id="historico-conteudo" class="janela-conteudo"></div>
+  <p class="historico-nota">Ficam guardados só neste aparelho e neste navegador.</p>
+</dialog>
+
 <div id="aviso" class="toast" role="status" aria-live="polite"></div>
 
 <script src="monograma.js"></script>
@@ -128,5 +149,6 @@
 <script src="limites.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="ferramenta.js"></script>
+<script src="historico.js"></script>
 </body>
 </html>
