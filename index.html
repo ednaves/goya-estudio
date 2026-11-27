@@ -17,6 +17,7 @@
     <button type="button" data-modo="carrossel" aria-pressed="false"><i class="ic ic-car" aria-hidden="true"></i>Carrossel</button>
   </nav>
   <div class="barra-direita">
+    <button type="button" class="ajuda-btn" data-ajuda="perfil" aria-label="Ajuda: guia do perfil e como usar" title="Ajuda">?</button>
     <button type="button" class="meus-posts" id="abrir-historico"><i class="ic-relogio" aria-hidden="true"></i>Meus posts</button>
     <a class="credito" href="https://www.instagram.com/naves_edson/" target="_blank" rel="noopener">desenvolvido por <b>@naves_edson</b></a>
   </div>
@@ -63,6 +64,15 @@
         <div class="perfil-topo"><b>goyaterra</b><span>Grade do perfil</span></div>
         <div class="perfil-grade" id="perfil-celulas"></div>
         <p>A grade mostra o post em 3:4: as laterais marcadas na prévia ficam de fora.</p>
+        <div class="dica-perfil">
+          <b>Um bom perfil de arquiteto</b>
+          <ul>
+            <li><strong>O projeto em primeiro lugar.</strong> A maior parte da grade deve ser foto de obra.</li>
+            <li><strong>Pouco texto na imagem.</strong> A explicação vai na legenda.</li>
+            <li><strong>Marca com moderação.</strong> G · T ou logotipo em 1 a cada 3 posts, nunca seguidos.</li>
+          </ul>
+          <button type="button" class="link" data-ajuda="perfil">Ver o guia completo</button>
+        </div>
       </div>
       <div id="vazio" class="vazio">
         <div class="cartao-vazio">
@@ -125,6 +135,50 @@
   <div id="janela-conteudo" class="janela-conteudo"></div>
 </dialog>
 
+<!-- Ajuda: guia do perfil e tutorial -->
+<dialog id="janela-ajuda" class="janela janela-ajuda" aria-labelledby="ajuda-titulo">
+  <div class="janela-topo">
+    <h2 id="ajuda-titulo">Ajuda</h2>
+    <div class="abas-historico" role="tablist">
+      <button type="button" role="tab" data-aba-ajuda="perfil" aria-selected="true">Guia do perfil</button>
+      <button type="button" role="tab" data-aba-ajuda="uso" aria-selected="false">Como usar</button>
+    </div>
+    <button type="button" class="fechar" id="fechar-ajuda" aria-label="Fechar">×</button>
+  </div>
+  <div class="janela-conteudo ajuda-conteudo">
+    <section data-painel="perfil">
+      <p class="abre">O Instagram de um escritório de arquitetura funciona como um portfólio. Quem chega no perfil decide em segundos, olhando a grade. Estas orientações ajudam a grade a parecer de arquiteto, e não de anúncio.</p>
+      <div class="cartoes">
+        <article><span>01</span><b>O projeto é o protagonista</b><p>A maioria dos posts deve ser foto de obra ou de projeto. Use bastante <em>Só a foto</em> e <em>Grade de fotos</em>. Detalhe de material, luz e espaço vendem mais que qualquer frase.</p></article>
+        <article><span>02</span><b>Pouco texto na imagem</b><p>Na arte, só uma frase curta ou o nome do projeto. A explicação, os números e a história vão na legenda. Imagem com muito texto vira panfleto.</p></article>
+        <article><span>03</span><b>Marca com moderação</b><p>O G · T e o logotipo dão assinatura, mas cansam se aparecem toda hora. Use em cerca de 1 a cada 3 posts e evite dois seguidos. No carrossel, a ferramenta avisa quando passa do ponto.</p></article>
+        <article><span>04</span><b>Pense na grade inteira</b><p>Alterne: foto de obra, foto de obra, um post com cor ou texto. Antes de publicar, ligue <em>Ver como fica na grade do perfil</em>. As laterais do post são cortadas na grade.</p></article>
+        <article><span>05</span><b>A capa do carrossel é a vitrine</b><p>Só a primeira imagem do carrossel aparece no perfil. Escolha a foto mais forte do projeto para a capa.</p></article>
+        <article><span>06</span><b>Fotos boas, sem filtro</b><p>Luz natural, horizonte reto e enquadramento limpo. Evite filtros fortes: a cor da terra e da madeira é parte da identidade.</p></article>
+      </div>
+      <div class="ritmo"><b>Um ritmo que funciona, a cada 9 posts:</b> 5 ou 6 só de foto ou grade de fotos · 2 com texto curto (frase, ficha técnica) · 1 com G · T ou logotipo.</div>
+    </section>
+    <section data-painel="uso" hidden>
+      <ol class="passos">
+        <li><b>Escolha o que criar</b><span>No topo: <em>Post</em> (feed), <em>Story</em> ou <em>Carrossel</em>.</span></li>
+        <li><b>Coloque a foto</b><span>Toque em <em>Escolher foto</em> ou arraste a imagem para a prévia. No carrossel, escolha várias fotos de uma vez: elas entram nos slides em ordem.</span></li>
+        <li><b>Escolha o modelo</b><span>Na lista da esquerda (no celular, abaixo da prévia). Use os filtros para achar mais rápido. Modelos com <em>2 versões</em> ou mais mudam de disposição no <em>Personalize</em>.</span></li>
+        <li><b>Enquadre</b><span>Arraste a foto dentro da prévia. Use o zoom acima da prévia ou role o mouse. <em>Centralizar</em> volta ao início.</span></li>
+        <li><b>Personalize</b><span>Troque textos, cores, posição do G · T e composição. Embaixo de cada texto aparece quanto ainda cabe. O texto nunca passa do espaço.</span></li>
+        <li><b>Baixe ou envie</b><span><em>Baixar</em> salva a imagem em 1080 px. No celular, <em>Enviar para o Instagram</em> abre o compartilhamento direto. Escreva a legenda em <em>Legenda do post</em> e copie na hora de publicar.</span></li>
+      </ol>
+      <h3>Dicas</h3>
+      <ul class="dicas">
+        <li><em>Salvar para continuar depois</em> guarda o post com as fotos. Tudo fica em <em>Meus posts</em>, junto com o histórico do que já foi baixado.</li>
+        <li>No carrossel, segure e arraste um slide da fita para mudar a ordem. A numeração se ajusta sozinha.</li>
+        <li>No carrossel, <em>Trocar layout</em> mostra todas as opções já com as suas fotos.</li>
+        <li>Em textos do carrossel, *palavras entre asteriscos* viram destaque em itálico.</li>
+        <li>Errou? <em>Voltar ao original deste modelo</em> desfaz textos e cores, e o aviso tem <em>Desfazer</em>.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
 <!-- Meus posts: salvos e baixados (ficam guardados neste navegador) -->
 <dialog id="janela-historico" class="janela" aria-labelledby="historico-titulo">
   <div class="janela-topo">
@@ -150,5 +204,6 @@
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="ferramenta.js"></script>
 <script src="historico.js"></script>
+<script src="ajuda.js"></script>
 </body>
 </html>

@@ -353,3 +353,33 @@ body[data-modo="carrossel"] .previa { width: min(100%, calc((100vh - 380px) * 0.
 @media (max-width: 560px) {
   .barra-direita { width: 100%; justify-content: space-between; order: 3; }
 }
+
+/* ------------------------------ ajuda ------------------------------ */
+.ajuda-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,247,230,.35); background: none; color: var(--cal); font-weight: 500; font-size: 15px; line-height: 1; padding: 0; }
+.ajuda-btn:hover { background: rgba(255,247,230,.12); }
+.dica-perfil { margin: 10px 4px 0; padding: 12px 12px 10px; background: #FBF4E8; border-radius: 8px; border: 1px solid var(--linha); }
+.dica-perfil b { font-weight: 500; font-size: 13px; }
+.dica-perfil ul { margin: 6px 0 4px; padding-left: 16px; font-size: 12px; line-height: 1.4; color: var(--suave); display: grid; gap: 4px; }
+.dica-perfil strong { color: var(--pilao); font-weight: 500; }
+.dica-perfil .link { margin-top: 2px; font-size: 12px; }
+.janela-ajuda { width: min(860px, 94vw); }
+.ajuda-conteudo { padding-top: 18px; }
+.ajuda-conteudo em { font-style: normal; font-weight: 500; color: var(--pilao); }
+.ajuda-conteudo .abre { margin: 0 0 18px; color: var(--suave); line-height: 1.5; max-width: 680px; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.cartoes article { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.cartoes article span { font-size: 12px; font-weight: 500; color: var(--laterita); letter-spacing: .08em; }
+.cartoes article b { font-weight: 500; font-size: 16px; }
+.cartoes article p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--suave); }
+.ritmo { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--pilao); color: var(--cal); font-size: 14px; line-height: 1.5; }
+.ritmo b { font-weight: 500; color: var(--saibro); }
+.passos { margin: 0; padding: 0; list-style: none; counter-reset: passo; display: grid; gap: 12px; }
+.passos li { counter-increment: passo; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: start; }
+.passos li::before { content: counter(passo); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--laterita); color: var(--cal); display: grid; place-items: center; font-weight: 500; font-size: 14px; }
+.passos b { font-weight: 500; font-size: 16px; }
+.passos span { color: var(--suave); font-size: 14px; line-height: 1.45; }
+.ajuda-conteudo h3 { margin: 22px 0 8px; font-size: 16px; font-weight: 500; }
+.dicas { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--suave); }
+@media (min-width: 1081px) {
+  .grade-perfil { max-height: 100%; overflow-y: auto; }
+}

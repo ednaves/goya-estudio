@@ -462,8 +462,9 @@ function desenharPrevia() {
 
   // grade do perfil (só para formato de feed)
   const gradeOk = m.formato === 'feed' && (!ehCarrossel() || E.sel === 0);   // no carrossel, só a capa vai para a grade
-  $('#alternar-grade').hidden = !gradeOk;
-  const mostrar = gradeOk && E.grade;
+  // sem foto ainda, a grade não tem o que mostrar (e brigava com o aviso "Comece pela foto")
+  $('#alternar-grade').hidden = !gradeOk || !$('#vazio').hidden;
+  const mostrar = gradeOk && E.grade && $('#vazio').hidden;
   area.classList.toggle('com-grade', mostrar);
   $('.area-previa').classList.toggle('lado-a-lado', mostrar);
   $('#grade-perfil').hidden = !mostrar;
