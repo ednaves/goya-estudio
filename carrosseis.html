@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goya Terra · Carrosséis</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .fita { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 18px; scroll-snap-type: x mandatory; }
+  .fita figure { margin: 0; flex: 0 0 260px; scroll-snap-align: start; }
+  .fita .quadro { position: relative; overflow: hidden; aspect-ratio: 1080/1350; box-shadow: 0 1px 2px rgba(52,33,19,.12), 0 8px 24px rgba(52,33,19,.08); }
+  .fita .quadro > .tela { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .fita figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; gap: 6px; }
+  .fita figcaption b { color: var(--ink); font-weight: 500; }
+  .desc { margin: -8px 0 16px; color: var(--muted); max-width: 720px; line-height: 1.45; }
+  @media (max-width: 640px) { .fita figure { flex-basis: 70vw; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Goya Terra · Carrosséis</h1>
+  <p>Estruturas prontas de carrossel no grid da marca. Cada uma é uma sequência de slides que o cliente pode reordenar, trocar e completar na ferramenta. As fotos são distribuídas automaticamente a partir das fotos do projeto.</p>
+</header>
+<nav class="abas-galeria"><a href="galeria.html">Modelos</a><a href="carrosseis.html" aria-current="page">Carrosséis</a><a href="index.html">Ferramenta</a></nav>
+<div id="lista"></div>
+
+<script src="monograma.js"></script>
+<script src="modelos.js"></script>
+<script src="modelos-modular.js"></script><script src="modelos-variacoes.js"></script><script src="modelos-grade.js"></script>
+<script src="carrossel.js"></script>
+<script>
+const BANCO = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => `amostras/${String(n).padStart(2, '0')}.jpg`);
+document.fonts.load('300 40px "Ancizar Sans"').finally(() => {
+  medirPecas();
+  const lista = document.getElementById('lista');
+  ESTRUTURAS.forEach((e, k) => {
+    const slides = novoCarrossel(e.id);
+    // cada estrutura começa num ponto diferente do banco, para variar as fotos
+    distribuirFotos(slides, BANCO.length);
+    slides.forEach(s => s.fotos = s.fotos.map(i => (i + k * 3) % BANCO.length));
+    const sec = document.createElement('section');
+    sec.innerHTML = `<h2>${e.nome} · ${slides.length} slides</h2><p class="desc">${e.descricao}</p><div class="fita"></div>`;
+    const fita = sec.querySelector('.fita');
+    slides.forEach((s, i) => {
+      const m = MODELOS.find(x => x.id === s.tipo);
+      const fig = document.createElement('figure');
+      fig.innerHTML = `<div class="quadro">${renderSlide(s, BANCO, i, slides.length)}</div>
+        <figcaption><b>${String(i + 1).padStart(2, '0')}</b><span>${m.nome}</span></figcaption>`;
+      fita.appendChild(fig);
+    });
+    lista.appendChild(sec);
+  });
+  const ajustar = () => document.querySelectorAll('.fita .quadro').forEach(q => q.firstElementChild.style.transform = `scale(${q.clientWidth / 1080})`);
+  ajustar(); new ResizeObserver(ajustar).observe(document.body);
+});
+</script>
+</body>
+</html>

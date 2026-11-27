@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goya Terra · Modelos de post</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <h1>Goya Terra · Modelos para redes sociais</h1>
+  <p>Modelos de feed (1080 × 1350) e stories (1080 × 1920), montados sobre a identidade: paleta terra, Ancizar Sans, logotipo, padrões de estrato e o símbolo modular G · T, que se redistribui pelo formato. As fotos são exemplos dos projetos do site.</p>
+</header>
+<nav class="abas-galeria"><a href="galeria.html" aria-current="page">Modelos</a><a href="carrosseis.html">Carrosséis</a><a href="index.html">Ferramenta</a></nav>
+
+<section><h2>Série modular · inspirada na referência</h2><div class="grade feed" id="referencia"></div></section>
+<section><h2>Grades só com fotos · sem marca e sem texto</h2><div class="grade feed" id="grade"></div></section>
+<section><h2>Duas fotos · composições com G · T</h2><div class="grade feed" id="duas"></div></section>
+<section><h2>Variações · original e versão invertida lado a lado</h2><div class="grade feed" id="variacoes"></div></section>
+<section><h2>Variações de stories · original e invertido</h2><div class="grade story" id="storyVar"></div></section>
+<section><h2>Carrossel contínuo · a foto e o G · T atravessam os dois slides</h2><div class="grade feed par" id="carrossel"></div></section>
+<section><h2>Stories · modular e padrão</h2><div class="grade story" id="storyNovo"></div></section>
+<section><h2>Feed · 4:5</h2><div class="grade feed" id="feed"></div></section>
+<section><h2>Símbolo modular · o mesmo modelo nas 9 posições do manual</h2><div class="grade feed" id="modular"></div></section>
+<section><h2>Stories · 9:16</h2><div class="grade story" id="story"></div></section>
+<section><h2>Variações de cor</h2><div class="grade feed" id="cores"></div></section>
+
+<script src="monograma.js"></script>
+<script src="modelos.js"></script>
+<script src="modelos-modular.js"></script><script src="modelos-variacoes.js"></script><script src="modelos-grade.js"></script>
+<script src="exemplos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+function montar(alvo, lista) {
+  const el = document.getElementById(alvo);
+  for (const [id, dados] of lista) {
+    const m = MODELOS.find(x => x.id === id);
+    const d = { ...m.padrao, ...dados };
+    const F = FORMATO[m.formato];
+    const fig = document.createElement('figure');
+    fig.className = 'card';
+    fig.innerHTML = `<div class="quadro" style="aspect-ratio:${F.w}/${F.h}">${m.render(d)}</div>
+      <figcaption><b>${d._rotulo || m.nome}</b><span>${m.id.toUpperCase()}</span></figcaption>
+      <button type="button">Baixar PNG</button>`;
+    if (violaRegra(fig.innerHTML)) { fig.style.outline = '4px solid red'; console.warn('Regra da marca: G·T junto do nome em', id); }
+    el.appendChild(fig);
+    const q = fig.querySelector('.quadro'), t = q.querySelector('.tela');
+    new ResizeObserver(() => { t.style.transform = `scale(${q.clientWidth / F.w})`; }).observe(q);
+    fig.querySelector('button').onclick = () => baixar(m, d);
+  }
+}
+
+async function baixar(m, d) {
+  const F = FORMATO[m.formato];
+  const box = document.createElement('div');
+  box.className = 'exportando';
+  box.style.cssText = 'position:fixed;left:-20000px;top:0';
+  box.innerHTML = m.render(d);
+  document.body.appendChild(box);
+  await document.fonts.ready;
+  await Promise.all([...box.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  const url = await htmlToImage.toPng(box.firstElementChild, { width: F.w, height: F.h, pixelRatio: 1 });
+  box.remove();
+  const a = document.createElement('a');
+  a.href = url; a.download = `goya-${m.id}.png`; a.click();
+}
+
+document.fonts.load('300 40px "Ancizar Sans"').finally(() => {
+  medirPecas();
+  for (const k of Object.keys(EXEMPLOS)) montar(k, EXEMPLOS[k]);
+});
+</script>
+</body>
+</html>

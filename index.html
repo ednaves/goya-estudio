@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goya Terra · Estúdio de posts</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="pecas.css">
+<link rel="stylesheet" href="ferramenta.css">
+</head>
+<body data-modo="feed">
+<header class="barra">
+  <img src="logos/logo-cal.svg" alt="Goya Terra" class="marca">
+  <nav class="modos" aria-label="O que você quer criar?">
+    <button type="button" data-modo="feed" aria-pressed="true"><i class="ic ic-feed" aria-hidden="true"></i>Post</button>
+    <button type="button" data-modo="story" aria-pressed="false"><i class="ic ic-story" aria-hidden="true"></i>Story</button>
+    <button type="button" data-modo="carrossel" aria-pressed="false"><i class="ic ic-car" aria-hidden="true"></i>Carrossel</button>
+  </nav>
+</header>
+
+<main class="app">
+  <!-- ESQUERDA: modelos (post/story) ou fotos + estrutura (carrossel) -->
+  <aside class="lateral esquerda" aria-label="Modelos">
+    <section class="bloco so-post">
+      <h2>Escolha o modelo</h2>
+      <div id="chips" class="chips" role="tablist" aria-label="Tipo de modelo"></div>
+      <div id="modelos" class="modelos"></div>
+    </section>
+
+    <section class="bloco so-car">
+      <h2>Fotos do projeto</h2>
+      <p class="ajuda">Escolha todas de uma vez. Elas entram nos slides na ordem.</p>
+      <div id="banco" class="banco"></div>
+      <label class="botao-arquivo">
+        <span>+ Adicionar fotos</span>
+        <input type="file" id="in-banco" accept="image/*" multiple>
+      </label>
+    </section>
+    <section class="bloco so-car">
+      <h2>Estrutura do carrossel</h2>
+      <div id="estruturas" class="estruturas"></div>
+    </section>
+  </aside>
+
+  <!-- CENTRO: prévia -->
+  <section class="palco" aria-label="Prévia">
+    <div class="ferramentas-foto" id="barra-foto" hidden>
+      <label class="pilula so-post">
+        <span>Trocar foto</span>
+        <input type="file" id="in-foto" accept="image/*">
+      </label>
+      <label class="pilula zoom"><span>Zoom</span><input type="range" id="zoom" min="1" max="2.5" step="0.01" value="1" aria-label="Zoom da foto"></label>
+      <button type="button" class="pilula" id="centralizar">Centralizar</button>
+    </div>
+
+    <div class="area-previa">
+      <div id="previa" class="previa feed"></div>
+      <div id="grade-perfil" class="grade-perfil" hidden aria-label="Como fica na grade do perfil">
+        <div class="perfil-topo"><b>goyaterra</b><span>Grade do perfil</span></div>
+        <div class="perfil-grade" id="perfil-celulas"></div>
+        <p>A grade mostra o post em 3:4: as laterais marcadas na prévia ficam de fora.</p>
+      </div>
+      <div id="vazio" class="vazio">
+        <div class="cartao-vazio">
+          <span class="ic-foto" aria-hidden="true"></span>
+          <b id="vazio-titulo">Comece pela foto</b>
+          <span id="vazio-texto">Escolha uma foto do projeto ou arraste a imagem para cá.</span>
+          <label class="principal">
+            <span id="vazio-botao">Escolher foto</span>
+            <input type="file" id="in-vazio" accept="image/*">
+          </label>
+        </div>
+      </div>
+    </div>
+    <p class="dica" id="dica" hidden>Arraste a foto para enquadrar · role para dar zoom</p>
+    <label class="alternar" id="alternar-grade">
+      <input type="checkbox" id="ver-grade" role="switch">
+      <span class="trilho" aria-hidden="true"></span>
+      Ver como fica na grade do perfil
+    </label>
+
+    <div class="fita-wrap so-car">
+      <div id="fita" class="fita" aria-label="Slides do carrossel"></div>
+    </div>
+
+    <div class="publicar">
+      <button type="button" id="baixar" class="principal grande">Baixar imagem</button>
+      <button type="button" id="compartilhar" class="principal grande escuro" hidden>Enviar para o Instagram</button>
+      <span class="medida" id="medida">1080 × 1350 px</span>
+    </div>
+  </section>
+
+  <!-- DIREITA: personalizar -->
+  <aside class="lateral direita" aria-label="Personalizar">
+    <section class="bloco">
+      <h2 id="titulo-ajustes">Personalize</h2>
+      <div id="acoes-slide" class="acoes-slide so-car"></div>
+      <div id="ajustes" class="ajustes"></div>
+      <button type="button" class="link" id="restaurar">Voltar ao original deste modelo</button>
+    </section>
+    <section class="bloco">
+      <details class="legenda" id="caixa-legenda">
+        <summary>Legenda do post</summary>
+        <textarea id="legenda-post" rows="5" placeholder="Escreva a legenda aqui para copiar na hora de publicar."></textarea>
+        <button type="button" id="copiar" class="secundario">Copiar legenda</button>
+      </details>
+      <label class="check so-car"><input type="checkbox" id="numerar" checked> Numerar os slides (01 / 08)</label>
+    </section>
+  </aside>
+</main>
+
+<!-- Trocar layout do slide (carrossel) -->
+<dialog id="janela-layout" class="janela" aria-labelledby="janela-titulo">
+  <div class="janela-topo">
+    <h2 id="janela-titulo">Escolha o layout do slide</h2>
+    <button type="button" class="fechar" id="fechar-janela" aria-label="Fechar">×</button>
+  </div>
+  <div id="janela-conteudo" class="janela-conteudo"></div>
+</dialog>
+
+<div id="aviso" class="toast" role="status" aria-live="polite"></div>
+
+<script src="monograma.js"></script>
+<script src="modelos.js"></script>
+<script src="modelos-modular.js"></script>
+<script src="modelos-variacoes.js"></script><script src="modelos-grade.js"></script>
+<script src="carrossel.js"></script>
+<script src="limites.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="ferramenta.js"></script>
+</body>
+</html>

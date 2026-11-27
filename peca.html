@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Peça</title>
+<link rel="stylesheet" href="estilo.css">
+<style>body{margin:0;background:#000}</style>
+</head>
+<body class="exportando">
+<!-- Renderiza uma peça em tamanho real: peca.html?k=feed&i=0 (usa os exemplos da galeria) -->
+<script src="monograma.js"></script>
+<script src="modelos.js"></script>
+<script src="modelos-modular.js"></script><script src="modelos-variacoes.js"></script><script src="modelos-grade.js"></script>
+<script src="exemplos.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const [id, dados] = EXEMPLOS[q.get('k') || 'feed'][+(q.get('i') || 0)];
+const m = MODELOS.find(x => x.id === id);
+document.fonts.load('300 40px "Ancizar Sans"').finally(() => {
+  medirPecas();
+  document.body.insertAdjacentHTML('beforeend', m.render({ ...m.padrao, ...dados }));
+});
+</script>
+</body>
+</html>

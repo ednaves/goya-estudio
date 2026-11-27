@@ -1,0 +1,35 @@
+/* Estilos das peças (usados pela galeria e pela ferramenta) */
+@font-face { font-family: 'Ancizar Sans'; src: url(fontes/AncizarSans-ExtraLight.ttf); font-weight: 200; }
+@font-face { font-family: 'Ancizar Sans'; src: url(fontes/AncizarSans-Light.ttf); font-weight: 300; }
+@font-face { font-family: 'Ancizar Sans'; src: url(fontes/AncizarSans-Regular.ttf); font-weight: 400; }
+@font-face { font-family: 'Ancizar Sans'; src: url(fontes/AncizarSans-Medium.ttf); font-weight: 500; }
+@font-face { font-family: 'Ancizar Sans'; src: url(fontes/AncizarSans-LightItalic.ttf); font-weight: 300; font-style: italic; }
+@font-face { font-family: 'Ancizar Sans'; src: url(fontes/AncizarSans-Italic.ttf); font-weight: 400; font-style: italic; }
+
+/* ---------- Peças (tamanho real 1080 px) ---------- */
+.tela { position: relative; overflow: hidden; font-family: 'Ancizar Sans', sans-serif; }
+.tela > * { position: absolute; }
+.foto { overflow: hidden; background: #85634E; }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sombra { left: 0; width: 100%; pointer-events: none; }
+.pc { display: block; overflow: visible; }
+.logo { display: block; height: auto; }
+.txt { white-space: normal; text-wrap: pretty; }
+.rot { font-weight: 500; letter-spacing: 0.08em; line-height: 1.25; }
+.info { display: flex; justify-content: space-between; font-weight: 500; line-height: 1.2; letter-spacing: 0.03em; }
+.info span:nth-child(2) { text-align: left; }
+.padrao { background-size: cover; background-position: center; }
+.ficha { font-size: 34px; font-weight: 400; }
+.ficha > div { display: flex; justify-content: space-between; padding: 18px 0 20px; }
+.ficha > div span:first-child { font-weight: 300; opacity: .8; }
+.ficha.peq { font-size: 30px; }
+.guia { border: 2px dashed; border-radius: 28px; opacity: .55; display: flex; align-items: center; justify-content: center; }
+.guia span { font-size: 22px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+.exportando .guia { display: none; }
+
+.rot.vert { writing-mode: vertical-rl; }
+
+/* carrossel */
+.txt em { font-style: italic; }
+.caixa { box-sizing: border-box; }
+.aspas { font-weight: 300; line-height: .8; }

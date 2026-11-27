@@ -1,0 +1,36 @@
+@import url(pecas.css);
+
+/* ---------- Galeria ---------- */
+:root { --bg: #F4EDE0; --ink: #342113; --muted: #85634E; --line: #DCCDB6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Ancizar Sans', system-ui, sans-serif; }
+header.topo { padding: 48px 40px 8px; max-width: 1500px; margin: 0 auto; }
+header.topo h1 { font-weight: 300; font-size: 44px; margin: 0 0 6px; letter-spacing: -.01em; }
+header.topo p { margin: 0; color: var(--muted); font-size: 17px; max-width: 760px; line-height: 1.45; }
+section { max-width: 1500px; margin: 0 auto; padding: 28px 40px 16px; }
+section h2 { font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 18px; margin: 0 0 20px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cw), 1fr)); gap: 32px 24px; }
+.grade.feed { --cw: 300px; }
+.grade.story { --cw: 230px; }
+.card { margin: 0; }
+.quadro { width: 100%; position: relative; overflow: hidden; border-radius: 4px; box-shadow: 0 1px 2px rgba(52,33,19,.12), 0 8px 24px rgba(52,33,19,.08); }
+.quadro .tela { transform-origin: 0 0; }
+.card figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-size: 14px; }
+.card figcaption b { font-weight: 500; }
+.card figcaption span { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.card button { margin-top: 6px; font: inherit; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; background: none; border: 1px solid var(--line);
+  color: var(--ink); padding: 6px 10px; border-radius: 3px; cursor: pointer; }
+.card button:hover { border-color: var(--ink); }
+@media (max-width: 640px) {
+  header.topo, section { padding-left: 16px; padding-right: 16px; }
+  .grade.feed { --cw: 150px; } .grade.story { --cw: 130px; }
+  header.topo h1 { font-size: 32px; }
+}
+.grade.par { grid-template-columns: repeat(2, minmax(0, 380px)); column-gap: 0; }
+.grade.par .quadro { border-radius: 0; box-shadow: none; }
+
+  nav.abas-galeria { max-width: 1500px; margin: 0 auto; padding: 0 40px; display: flex; gap: 20px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  nav.abas-galeria a { color: var(--muted); text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; }
+  nav.abas-galeria a[aria-current] { color: var(--ink); border-color: var(--ink); }
+@media (max-width: 640px) { nav.abas-galeria { padding: 0 16px; } }

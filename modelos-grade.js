@@ -1,0 +1,99 @@
+/* =====================================================================
+   GOYA TERRA · Grades de fotos
+   - "Duas fotos" (com G · T) ganha várias composições.
+   - Grades só com fotos (sem marca, sem texto): 2, 3 e 4 fotos.
+   As fotos são definidas em frações da área útil [x0, y0, x1, y1];
+   o espaço entre elas é sempre o mesmo (VAO), como no resto da marca.
+   Depende de modelos.js.
+   ===================================================================== */
+
+const VAO = 24;
+
+// Converte frações da área útil em px, abrindo o vão só nas bordas internas
+function retangulo(box, [x0, y0, x1, y1]) {
+  const a = v => (v > 0.001 ? VAO / 2 : 0), b = v => (v < 0.999 ? VAO / 2 : 0);
+  const x = box.x + box.w * x0 + a(x0), y = box.y + box.h * y0 + a(y0);
+  return { x, y, w: box.x + box.w * x1 - b(x1) - x, h: box.y + box.h * y1 - b(y1) - y };
+}
+function desenharFotos(d, box, rects) {
+  return rects.map((r, j) => {
+    const q = retangulo(box, r), f = j === 0 ? 'foto' : 'foto' + (j + 1), p = j === 0 ? 'posFoto' : 'posFoto' + (j + 1);
+    return foto(d[f] || d.foto, q.x, q.y, q.w, q.h, d[p]);
+  }).join('');
+}
+
+/* ------------------- Duas fotos com G · T: composições ------------------- */
+const ARRANJOS_DUAS = {
+  escada:      { nome: 'Escada',             fotos: [[0.37, 0, 1, 0.46], [0, 0.54, 0.63, 1]], simbolo: 'escada' },
+  lado:        { nome: 'Lado a lado',        fotos: [[0, 0.16, 0.5, 0.84], [0.5, 0.16, 1, 0.84]], simbolo: 'linha-topo' },
+  'coluna-dir':{ nome: 'Coluna à direita',   fotos: [[0.34, 0, 1, 0.5], [0.34, 0.5, 1, 1]], simbolo: 'coluna-esq' },
+  'coluna-esq':{ nome: 'Coluna à esquerda',  fotos: [[0, 0, 0.66, 0.5], [0, 0.5, 0.66, 1]], simbolo: 'coluna-dir' },
+  centro:      { nome: 'Centro',             fotos: [[0.24, 0, 0.76, 0.5], [0.24, 0.5, 0.76, 1]], simbolo: 'coluna-esq' },
+  grande:      { nome: 'Grande e pequena',   fotos: [[0, 0.16, 1, 0.7], [0.56, 0.7, 1, 1]], simbolo: 'linha-topo' },
+  desencontro: { nome: 'Desencontro',        fotos: [[0.56, 0, 1, 0.64], [0, 0.36, 0.44, 1]], simbolo: 'diagonal' },
+};
+
+{
+  const f09 = MODELOS.find(m => m.id === 'f09');
+  f09.campos = ['arranjo', 'foto', 'posFoto', 'foto2', 'posFoto2', 'fundo'];
+  f09.padrao = { ...f09.padrao, arranjo: 'escada' };
+  f09.arranjos = Object.fromEntries(Object.entries(ARRANJOS_DUAS).map(([k, v]) => [k, v.nome]));
+  f09.render = function (d) {
+    const { w, h, m } = FORMATO.feed, c = PAR[d.fundo], cap = 104;
+    const a = ARRANJOS_DUAS[d.arranjo] || ARRANJOS_DUAS.escada;
+    const box = { x: m, y: m, w: w - 2 * m, h: h - 2 * m };
+    let simbolo;
+    if (a.simbolo === 'escada') {
+      const g = peca('G', c.texto, cap), p = peca('dot', c.texto, cap), t = peca('T', c.texto, cap);
+      simbolo = g.html(m, m) + p.html(w - m - (t.w + p.w) / 2, (h - cap) / 2) + t.html(w - m - t.w, h - m - cap);
+    } else simbolo = modular(a.simbolo, box, c.texto, cap);
+    return tela('feed', d.fundo, desenharFotos(d, box, a.fotos) + simbolo);
+  };
+}
+
+/* ------------------- Grades só com fotos (sem marca) ------------------- */
+const ARRANJOS_GRADE = {
+  2: {
+    lado:        { nome: 'Lado a lado',       fotos: [[0, 0.14, 0.5, 0.86], [0.5, 0.14, 1, 0.86]] },
+    empilhadas:  { nome: 'Empilhadas',        fotos: [[0, 0, 1, 0.5], [0, 0.5, 1, 1]] },
+    escada:      { nome: 'Escada',            fotos: [[0, 0, 0.6, 0.48], [0.4, 0.52, 1, 1]] },
+    grande:      { nome: 'Grande e pequena',  fotos: [[0, 0, 1, 0.68], [0.6, 0.68, 1, 1]] },
+    centro:      { nome: 'Centro',            fotos: [[0.2, 0.04, 0.8, 0.5], [0.2, 0.5, 0.8, 0.96]] },
+    desencontro: { nome: 'Desencontro',       fotos: [[0, 0.08, 0.5, 0.7], [0.5, 0.3, 1, 0.92]] },
+    respiro:     { nome: 'Muito respiro',     fotos: [[0.08, 0.1, 0.46, 0.5], [0.54, 0.5, 0.92, 0.9]] },
+  },
+  3: {
+    coluna:      { nome: 'Grande e coluna',   fotos: [[0, 0, 0.6, 1], [0.6, 0, 1, 0.5], [0.6, 0.5, 1, 1]] },
+    topo:        { nome: 'Uma em cima',       fotos: [[0, 0, 1, 0.52], [0, 0.52, 0.5, 1], [0.5, 0.52, 1, 1]] },
+    base:        { nome: 'Uma embaixo',       fotos: [[0, 0, 0.5, 0.48], [0.5, 0, 1, 0.48], [0, 0.48, 1, 1]] },
+    faixas:      { nome: 'Três faixas',       fotos: [[0, 0.16, 0.333, 0.84], [0.333, 0.16, 0.667, 0.84], [0.667, 0.16, 1, 0.84]] },
+    diagonal:    { nome: 'Diagonal',          fotos: [[0, 0, 0.46, 0.33], [0.27, 0.335, 0.73, 0.665], [0.54, 0.67, 1, 1]] },
+    espalhadas:  { nome: 'Espalhadas',        fotos: [[0.46, 0, 1, 0.38], [0, 0.3, 0.42, 0.68], [0.3, 0.74, 0.78, 1]] },
+    centro:      { nome: 'Coluna central',    fotos: [[0.25, 0, 0.75, 0.333], [0.25, 0.333, 0.75, 0.667], [0.25, 0.667, 0.75, 1]] },
+  },
+  4: {
+    grade:       { nome: 'Grade 2 × 2',       fotos: [[0, 0, 0.5, 0.5], [0.5, 0, 1, 0.5], [0, 0.5, 0.5, 1], [0.5, 0.5, 1, 1]] },
+    mosaico:     { nome: 'Mosaico',           fotos: [[0, 0, 0.64, 0.62], [0.64, 0, 1, 0.31], [0.64, 0.31, 1, 0.62], [0, 0.62, 1, 1]] },
+    faixas:      { nome: 'Quatro faixas',     fotos: [[0, 0.2, 0.25, 0.8], [0.25, 0.2, 0.5, 0.8], [0.5, 0.2, 0.75, 0.8], [0.75, 0.2, 1, 0.8]] },
+    xadrez:      { nome: 'Xadrez',            fotos: [[0, 0, 0.48, 0.38], [0.52, 0.12, 1, 0.5], [0, 0.5, 0.48, 0.88], [0.52, 0.62, 1, 1]] },
+    centro:      { nome: 'Centro com respiro', fotos: [[0.14, 0.14, 0.5, 0.5], [0.5, 0.14, 0.86, 0.5], [0.14, 0.5, 0.5, 0.86], [0.5, 0.5, 0.86, 0.86]] },
+    base:        { nome: 'Grande e três',     fotos: [[0, 0, 1, 0.64], [0, 0.64, 0.333, 1], [0.333, 0.64, 0.667, 1], [0.667, 0.64, 1, 1]] },
+    lateral:     { nome: 'Grande e lateral',  fotos: [[0, 0, 0.68, 1], [0.68, 0, 1, 0.333], [0.68, 0.333, 1, 0.667], [0.68, 0.667, 1, 1]] },
+  },
+};
+
+for (const n of [2, 3, 4]) {
+  const lista = ARRANJOS_GRADE[n], primeiro = Object.keys(lista)[0];
+  const fotos = ['foto', 'posFoto', 'foto2', 'posFoto2', 'foto3', 'posFoto3', 'foto4', 'posFoto4'].slice(0, n * 2);
+  MODELOS.push({
+    id: 'g0' + n, nome: `Grade · ${n} fotos`, formato: 'feed', serie: 'grade',
+    campos: ['arranjo', ...fotos, 'fundo'],
+    padrao: { arranjo: primeiro, fundo: 'cal' },
+    arranjos: Object.fromEntries(Object.entries(lista).map(([k, v]) => [k, v.nome])),
+    render(d) {
+      const { w, h, m } = FORMATO.feed;
+      const a = lista[d.arranjo] || lista[primeiro];
+      return tela('feed', d.fundo, desenharFotos(d, { x: m, y: m, w: w - 2 * m, h: h - 2 * m }, a.fotos));
+    },
+  });
+}

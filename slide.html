@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Slide</title>
+<link rel="stylesheet" href="pecas.css"><style>body{margin:0;background:#000}</style></head>
+<body class="exportando">
+<!-- Renderiza um slide de uma estrutura em tamanho real: slide.html?e=projeto&i=0 -->
+<script src="monograma.js"></script><script src="modelos.js"></script><script src="modelos-modular.js"></script><script src="modelos-variacoes.js"></script><script src="modelos-grade.js"></script><script src="carrossel.js"></script>
+<script>
+const q = new URLSearchParams(location.search), BANCO = [1,2,3,4,5,6,7,8,9,10,11].map(n => `amostras/${String(n).padStart(2,'0')}.jpg`);
+document.fonts.load('300 40px "Ancizar Sans"').finally(() => {
+  medirPecas();
+  const k = ESTRUTURAS.findIndex(e => e.id === q.get('e')), slides = novoCarrossel(q.get('e'));
+  distribuirFotos(slides, BANCO.length); slides.forEach(s => s.fotos = s.fotos.map(i => (i + k * 3) % BANCO.length));
+  document.body.insertAdjacentHTML('beforeend', renderSlide(slides[+q.get('i')], BANCO, +q.get('i'), slides.length));
+});
+</script></body></html>

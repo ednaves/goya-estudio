@@ -1,0 +1,6 @@
+# referências de terceiros e arquivos de trabalho (não vão para o site)
+ref/
+revisao/
+assets/
+.DS_Store
+*.zip
