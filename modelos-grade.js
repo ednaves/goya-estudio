@@ -18,7 +18,7 @@ function retangulo(box, [x0, y0, x1, y1]) {
 function desenharFotos(d, box, rects) {
   return rects.map((r, j) => {
     const q = retangulo(box, r), f = j === 0 ? 'foto' : 'foto' + (j + 1), p = j === 0 ? 'posFoto' : 'posFoto' + (j + 1);
-    return foto(d[f] || d.foto, q.x, q.y, q.w, q.h, d[p]);
+    return foto(d[f], q.x, q.y, q.w, q.h, d[p]);
   }).join('');
 }
 

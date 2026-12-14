@@ -137,9 +137,12 @@ const PARA_QUE = {
 };
 const paraQue = m => PARA_QUE[m.variacaoDe || m.id] || PARA_QUE[chaveDados(m.id)] || '';
 
-function dadosDoPost(m) {
-  const d = { ...m.padrao, ...(E.dados[chaveDados(m.id)] || {}), foto: E.fotos.foto, foto2: E.fotos.foto2 || E.fotos.foto,
-    foto3: E.fotos.foto3 || E.fotos.foto, foto4: E.fotos.foto4 || E.fotos.foto2 || E.fotos.foto };
+// cheio = miniaturas dos modelos: repete a 1ª foto nos espaços vazios só para ilustrar.
+// Na prévia e no arquivo final, espaço sem foto fica vazio (e o download avisa).
+function dadosDoPost(m, cheio = false) {
+  const F = E.fotos, r = f => cheio ? (f || F.foto2 || F.foto) : f;
+  const d = { ...m.padrao, ...(E.dados[chaveDados(m.id)] || {}), foto: F.foto, foto2: r(F.foto2),
+    foto3: r(F.foto3), foto4: r(F.foto4) };
   if (d.legenda === '-') d.legenda = ' ';
   return d;
 }
@@ -183,10 +186,11 @@ function motivoFoto(arquivo) {
 
 async function carregarFoto(arquivo) {
   const bmp = await createImageBitmap(arquivo);
-  const max = 2600, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  // guarda a foto em alta (até 4000 px) para o zoom e a saída em 1440 continuarem nítidos
+  const max = 4000, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = el('canvas', { width: Math.round(bmp.width * s), height: Math.round(bmp.height * s) });
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.95));
   return URL.createObjectURL(blob);
 }
 
@@ -222,7 +226,7 @@ function desenharModelos() {
     const b = el('button', { type: 'button', className: 'mini' });
     b.dataset.id = m.id;
     b.title = paraQue(m);
-    b.innerHTML = quadro(m.formato, versao.render(dadosDoPost(versao))) + `<span>${m.nome.replace('Story · ', '')}${nv > 1 ? ` <em>${nv} versões</em>` : ''}</span>`;
+    b.innerHTML = quadro(m.formato, versao.render(dadosDoPost(versao, true))) + `<span>${m.nome.replace('Story · ', '')}${nv > 1 ? ` <em>${nv} versões</em>` : ''}</span>`;
     b.onclick = () => { E.modelo[E.modo] = E.versaoEscolhida[m.id] || m.id; E.fotoAtiva = 'posFoto'; marcarModeloAtivo(); desenharTudo(); };
     grade.appendChild(b);
   }
@@ -236,7 +240,7 @@ function atualizarMiniaturaPost() {
   const m = modeloPorId(E.modelo[E.modo]), b = $(`#modelos .mini[data-id="${chaveDados(m.id)}"]`);
   if (!b) return;
   const q = b.querySelector('.quadro');
-  q.innerHTML = m.render(dadosDoPost(m)); encaixar(q);
+  q.innerHTML = m.render(dadosDoPost(m, true)); encaixar(q);
 }
 
 /* ============================== CARROSSEL ============================== */
@@ -275,7 +279,14 @@ function preencherFotosVazias() {
     lista.forEach((s, i) => {
       if (s.tipo === 'm04' && s.dados.parte == 2 && lista[i - 1]?.tipo === 'm04') { s.fotos = [...lista[i - 1].fotos]; return; }
       ajustarFotosDoSlide(s, 0);
-      s.fotos = s.fotos.map(f => (f == null && n ? proxima() : f));
+      // espaço vazio ou foto repetida no mesmo slide recebe uma foto ainda não usada
+      const vistas = new Set();
+      s.fotos = s.fotos.map(f => {
+        if (f == null && n) f = proxima();
+        else if (f != null && vistas.has(f) && usadas.size < n) f = proxima();
+        if (f != null) vistas.add(f);
+        return f;
+      });
     });
   }
 }
@@ -524,9 +535,8 @@ function desenharPrevia() {
   $('.area-previa').classList.toggle('lado-a-lado', mostrar);
   $('#grade-perfil').hidden = !mostrar;
   if (mostrar) desenharGradePerfil();
-  $('#medida').textContent = ehCarrossel()
-    ? `${slides().length} imagens · 1080 × 1350 px`
-    : (m.formato === 'story' ? '1080 × 1920 px' : '1080 × 1350 px');
+  const t = tamanhoSaida(ehCarrossel() ? 'feed' : m.formato);
+  $('#medida').textContent = (ehCarrossel() ? `${slides().length} imagens · ` : '') + `${t.w} × ${t.h} px · alta qualidade`;
 }
 
 /* O Instagram mostra o perfil em 3:4: o post 4:5 perde um pouco das laterais.
@@ -597,7 +607,7 @@ function desenharAjustes() {
     campo.appendChild(el('span', { className: 'rot' }, 'Versão'));
     const g = el('div', { className: 'opcoes ' + (m.formato === 'story' ? 'story' : 'feed') + (versoes.length <= 2 ? ' duas' : '') });
     for (const id of versoes) {
-      const v = modeloPorId(id), dv = ehCarrossel() ? { ...d } : dadosDoPost(v);
+      const v = modeloPorId(id), dv = ehCarrossel() ? { ...d } : dadosDoPost(v, true);
       const naoCabe = id !== m.id && !cabe(v, dv);
       const b = el('button', { type: 'button', className: 'opcao' + (id === m.id ? ' ativo' : '') + (naoCabe ? ' nao-cabe' : ''), title: nomeVersao(id) });
       b.innerHTML = quadro(v.formato, v.render(dv)) + `<span>${nomeVersao(id)}</span>`;
@@ -619,9 +629,10 @@ function desenharAjustes() {
   if (!ehCarrossel() && slots.length > 1) box.appendChild(el('span', { className: 'rot rot-fotos' }, 'Fotos deste modelo'));
   if (!ehCarrossel() && slots.length > 1) for (const f of slots) {
     const j = f === 'foto' ? 0 : +f.slice(4) - 1, url = E.fotos[f];
-    const lab = el('label', { className: 'slot' });
+    const lab = el('label', { className: 'slot' + (url ? '' : ' sem-foto') });
+    lab.dataset.slot = f;
     lab.innerHTML = `<span class="miniatura" style="${url ? `background-image:url(${url})` : ''}"></span>
-      <span class="texto"><b>${j === 0 ? '1ª foto' : NOME_FOTO[j]}</b><span>${url ? 'Trocar' : 'Escolher (senão, repete uma das outras)'}</span></span>
+      <span class="texto"><b>${j === 0 ? '1ª foto' : NOME_FOTO[j]}</b><span>${url ? 'Trocar' : 'Escolher'}</span></span>
       <input type="file" accept="image/*">`;
     lab.querySelector('input').onchange = async e => { await definirFotoPost(f, e.target.files[0]); };
     box.appendChild(lab);
@@ -780,6 +791,13 @@ function ativarArrasto() {
 }
 
 /* =============================== EXPORTAR =============================== */
+/* Resolução de saída: 1440 px de largura (o máximo que o Instagram guarda hoje).
+   O desenho é feito em 1080 e ampliado na hora de gerar a imagem, com a foto
+   original em alta; o arquivo sai em JPEG de alta qualidade (leve para enviar). */
+const LARGURA_SAIDA = 1440;
+const QUALIDADE_JPEG = 0.95;
+const tamanhoSaida = fmt => ({ w: LARGURA_SAIDA, h: Math.round(FORMATO[fmt].h * LARGURA_SAIDA / FORMATO[fmt].w) });
+
 async function gerarPng(m, d) {
   const F = FORMATO[m.formato];
   const box = el('div', { className: 'exportando' });
@@ -789,7 +807,8 @@ async function gerarPng(m, d) {
   try {
     await document.fonts.ready;
     await Promise.all([...box.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
-    return await htmlToImage.toBlob(box.firstElementChild, { width: F.w, height: F.h, pixelRatio: 1 });
+    const canvas = await htmlToImage.toCanvas(box.firstElementChild, { width: F.w, height: F.h, pixelRatio: LARGURA_SAIDA / F.w });
+    return await new Promise(r => canvas.toBlob(r, 'image/jpeg', QUALIDADE_JPEG));
   } finally { box.remove(); }
 }
 
@@ -803,14 +822,14 @@ async function arquivosAtuais(progresso) {
       progresso?.(`Gerando ${i + 1} de ${ss.length}…`);
       const m = modeloPorId(ss[i].tipo);
       const blob = await gerarPng(m, { ...dadosDoSlide(ss[i], E.banco, i, ss.length), numerar: E.numerar });
-      out.push(new File([blob], `goya-carrossel-${data}-${pad2(i + 1)}.png`, { type: 'image/png' }));
+      out.push(new File([blob], `goya-carrossel-${data}-${pad2(i + 1)}.jpg`, { type: 'image/jpeg' }));
     }
     return out;
   }
   const { m, d } = alvo();
   progresso?.('Gerando…');
   const blob = await gerarPng(m, d);
-  out.push(new File([blob], `goya-${E.modo}-${limparNome(m.nome)}-${data}.png`, { type: 'image/png' }));
+  out.push(new File([blob], `goya-${E.modo}-${limparNome(m.nome)}-${data}.jpg`, { type: 'image/jpeg' }));
   return out;
 }
 
@@ -827,7 +846,48 @@ function conferirAntesDeBaixar() {
   return true;
 }
 
+/* Antes de baixar ou enviar: todo espaço de foto do modelo precisa de foto.
+   (Salvar para continuar depois continua liberado.) */
+const ORDINAL = ['1ª', '2ª', '3ª', '4ª'];
+const juntar = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
+function conferirFotos() {
+  if (ehCarrossel()) {
+    const ss = slides();
+    for (let i = 0; i < ss.length; i++) {
+      const n = fotosDoTipo(ss[i].tipo).length;
+      if (!n) continue;
+      const fs = (ss[i].fotos || []).slice(0, n);
+      const faltam = [...Array(n).keys()].filter(j => fs[j] == null || !E.banco[fs[j]]);
+      if (faltam.length) {
+        E.sel = i; desenharTudo();
+        avisar(!E.banco.length ? 'O carrossel ainda não tem fotos. Adicione as fotos do projeto antes de baixar.'
+          : n === 1 ? `O slide ${pad2(i + 1)} está sem foto. Escolha a foto dele no Personalize.`
+          : `O slide ${pad2(i + 1)} usa ${n} fotos: falta escolher a ${juntar(faltam.map(j => ORDINAL[j]))}.`);
+        return false;
+      }
+      if (new Set(fs).size < fs.length) {
+        E.sel = i; desenharTudo();
+        avisar(`O slide ${pad2(i + 1)} está com a mesma foto repetida. Escolha fotos diferentes para cada espaço.`);
+        return false;
+      }
+    }
+    return true;
+  }
+  const { m } = alvo();
+  const slots = SLOTS_FOTO.filter(f => m.campos.includes(f));
+  const faltam = slots.filter(f => !E.fotos[f]);
+  if (!faltam.length) return true;
+  if (slots.length === 1) avisar('Este modelo precisa de uma foto. Escolha a foto antes de baixar.');
+  else if (faltam.length === slots.length) avisar(`Este modelo usa ${slots.length} fotos e nenhuma foi escolhida. Escolha as fotos antes de baixar.`);
+  else avisar(`Este modelo usa ${slots.length} fotos: falta escolher a ${juntar(faltam.map(f => ORDINAL[SLOTS_FOTO.indexOf(f)]))}.`);
+  // destaca os espaços que faltam no Personalize
+  document.querySelectorAll('#ajustes .slot.sem-foto').forEach(s => { s.classList.remove('pisca'); void s.offsetWidth; s.classList.add('pisca'); });
+  document.querySelector('#ajustes .slot.sem-foto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  return false;
+}
+
 async function comBotao(botao, fn) {
+  if (!conferirFotos()) return;
   if (!conferirAntesDeBaixar()) return;
   const txt = botao.textContent;
   botao.disabled = true;

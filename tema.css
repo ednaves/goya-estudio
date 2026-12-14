@@ -214,3 +214,9 @@ body { background: var(--fundo); letter-spacing: .003em; }
 .menu-ajuda span { font-size: 12px; color: var(--suave); }
 .tour-cartao .guia-link { font-size: 12px; margin-top: 2px; }
 
+
+/* espaço de foto que falta, destacado quando tenta baixar */
+.slot.sem-foto { border-color: var(--laterita); }
+.slot.pisca { animation: falta 1.2s ease 2; }
+@keyframes falta { 0%, 100% { background: #FFFDF8; } 50% { background: #F7E3D6; } }
+@media (prefers-reduced-motion: reduce) { .slot.pisca { animation: none; background: #F7E3D6; } }
