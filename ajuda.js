@@ -16,14 +16,25 @@ document.querySelector('#janela-ajuda').addEventListener('click', e => { if (e.t
    por vez, com uma explicação curta e "Próximo". */
 const PASSOS_TOUR = [
   { alvo: '.modos', titulo: 'Comece por aqui', texto: 'Escolha o formato: post do feed, story ou carrossel.' },
-  { alvo: '.area-previa', titulo: 'Coloque a foto', texto: 'Escolha a foto do projeto ou arraste a imagem para cá. Depois, arraste a foto dentro da prévia para enquadrar.' },
+  { alvo: '#vazio, #barra-foto, .area-previa', titulo: 'Coloque a foto', texto: 'Use o botão "Escolher foto" aqui em cima ou arraste a imagem para a prévia. Depois, arraste a foto dentro da prévia para enquadrar.' },
   { alvo: '.esquerda', titulo: 'Escolha o modelo', texto: 'Os botões de cima filtram os modelos. Passe o mouse em um modelo para ver para que ele serve. Na dúvida, comece por "Só fotos".' },
   { alvo: '.direita', titulo: 'Personalize', texto: 'Aqui você troca textos, cores e versões do modelo. O texto nunca passa do espaço, então pode escrever sem medo.' },
   { alvo: '.publicar', titulo: 'Baixe ou salve', texto: 'Baixe a imagem pronta para o Instagram, ou salve para continuar depois.' },
+  { alvo: '#abrir-plano', titulo: 'Planeje a grade', texto: 'Veja como o perfil vai ficar com os próximos posts antes de publicar, com os fixados no lugar.' },
   { alvo: '#abrir-historico', titulo: 'Meus posts', texto: 'Tudo o que você salvou ou baixou fica aqui, para abrir de novo.' },
-  { alvo: '#rever-tour', titulo: 'Quer ver de novo?', texto: 'É só tocar aqui para rever este guia.', guia: true },
+  { alvo: '#rever-tour', titulo: 'Ajuda sempre à mão', texto: 'Toque aqui para rever este passo a passo ou ler o guia de como deixar o perfil bonito.' },
 ];
 let passoTour = 0;
+
+// Une os elementos visíveis do seletor num só retângulo (ex.: aviso da foto + prévia)
+function areaDoPasso(seletor) {
+  const els = [...document.querySelectorAll(seletor)].filter(e => !e.hidden && e.getClientRects().length);
+  if (!els.length) return null;
+  const rs = els.map(e => e.getBoundingClientRect());
+  const left = Math.min(...rs.map(r => r.left)), top = Math.min(...rs.map(r => r.top));
+  const right = Math.max(...rs.map(r => r.right)), bottom = Math.max(...rs.map(r => r.bottom));
+  return { left, top, right, bottom, width: right - left, height: bottom - top, el: els[0] };
+}
 
 function fecharTour() {
   document.querySelector('.tour')?.remove();
@@ -34,9 +45,8 @@ function fecharTour() {
 function posicionarTour() {
   const t = document.querySelector('.tour');
   if (!t) return;
-  const alvo = document.querySelector(PASSOS_TOUR[passoTour].alvo);
-  if (!alvo) return;
-  const r = alvo.getBoundingClientRect(), f = 6;
+  const r = areaDoPasso(PASSOS_TOUR[passoTour].alvo), f = 6;
+  if (!r) return;
   // recorte iluminado: um quadrado com sombra enorme escurece todo o resto
   Object.assign(t.querySelector('.tour-recorte').style, {
     left: (r.left - f) + 'px', top: (r.top - f) + 'px', width: (r.width + 2 * f) + 'px', height: (r.height + 2 * f) + 'px',
@@ -54,8 +64,8 @@ function posicionarTour() {
 }
 
 function mostrarPasso() {
-  const p = PASSOS_TOUR[passoTour], alvo = document.querySelector(p.alvo);
-  if (!alvo || !alvo.offsetParent && getComputedStyle(alvo).position !== 'fixed') {
+  const p = PASSOS_TOUR[passoTour], area = areaDoPasso(p.alvo), alvo = area?.el;
+  if (!alvo) {
     passoTour++;
     return passoTour < PASSOS_TOUR.length ? mostrarPasso() : fecharTour();
   }
@@ -71,12 +81,13 @@ function mostrarPasso() {
   t.querySelector('.tour-cartao').innerHTML = `
     <small>Passo ${passoTour + 1} de ${PASSOS_TOUR.length}</small>
     <b>${p.titulo}</b><p>${p.texto}</p>
-    ${p.guia ? '<button type="button" class="link guia-link" data-t="guia">Ler o guia de como deixar o perfil bonito</button>' : ''}
+
     <div class="tour-acoes">
       ${ultimo ? '' : '<button type="button" class="link" data-t="pular">Pular</button>'}
       ${passoTour > 0 ? '<button type="button" class="secundario" data-t="voltar">Voltar</button>' : ''}
       <button type="button" class="principal" data-t="seguir">${ultimo ? 'Começar' : 'Próximo'}</button>
     </div>
+    <button type="button" class="link guia-link" data-t="guia">Guia: como deixar o perfil bonito</button>
     <div class="tour-pontos">${PASSOS_TOUR.map((_, i) => `<i class="${i === passoTour ? 'ativo' : ''}"></i>`).join('')}</div>`;
   const c = t.querySelector('.tour-cartao');
   c.querySelector('[data-t=pular]')?.addEventListener('click', fecharTour);
@@ -99,7 +110,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && passoTour < PASSOS_TOUR.length - 1) { passoTour++; mostrarPasso(); }
   if (e.key === 'ArrowLeft' && passoTour > 0) { passoTour--; mostrarPasso(); }
 });
-document.querySelector('#rever-tour')?.addEventListener('click', iniciarTour);
+document.querySelector('#rever-tour')?.addEventListener('click', e => {
+  e.stopPropagation();
+  const menu = document.querySelector('#menu-ajuda');
+  menu.hidden = !menu.hidden;
+});
+document.addEventListener('click', e => { const menu = document.querySelector('#menu-ajuda'); if (menu && !menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
+document.querySelector('#menu-tour')?.addEventListener('click', () => { document.querySelector('#menu-ajuda').hidden = true; iniciarTour(); });
+document.querySelector('#menu-guia')?.addEventListener('click', () => { document.querySelector('#menu-ajuda').hidden = true; abrirAjuda('perfil'); });
 document.querySelector('#fazer-tour')?.addEventListener('click', iniciarTour);
 window.addEventListener('load', () => {
   let visto = false;

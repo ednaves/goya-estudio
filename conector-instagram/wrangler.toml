@@ -1,0 +1,14 @@
+name = "goya-instagram"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+# Renova o token do Instagram todo dia às 6h (UTC)
+[triggers]
+crons = ["0 6 * * *"]
+
+# Onde o token renovado e o cache dos posts ficam guardados.
+# Crie com:  npx wrangler@4 kv namespace create GOYA_IG
+# e cole aqui o id que o comando mostrar.
+[[kv_namespaces]]
+binding = "GOYA_IG"
+id = "COLE_AQUI_O_ID_DO_KV"

@@ -19,7 +19,14 @@
     <button type="button" data-modo="carrossel" aria-pressed="false"><i class="ic ic-car" aria-hidden="true"></i>Carrossel</button>
   </nav>
   <div class="barra-direita">
-    <button type="button" class="ajuda-btn" id="rever-tour" aria-label="Ver o guia passo a passo" title="Guia passo a passo">?</button>
+    <div class="ajuda-wrap">
+      <button type="button" class="ajuda-btn" id="rever-tour" aria-label="Ajuda" aria-haspopup="true" title="Ajuda">?</button>
+      <div class="menu-ajuda" id="menu-ajuda" hidden>
+        <button type="button" id="menu-tour"><b>Passo a passo</b><span>Como usar a ferramenta</span></button>
+        <button type="button" id="menu-guia"><b>Guia do perfil</b><span>Como deixar o feed bonito</span></button>
+      </div>
+    </div>
+    <button type="button" class="meus-posts" id="abrir-plano"><i class="ic-grade" aria-hidden="true"></i>Planejar grade</button>
     <button type="button" class="meus-posts" id="abrir-historico"><i class="ic-relogio" aria-hidden="true"></i>Meus posts</button>
     <a class="credito" href="https://www.instagram.com/naves_edson/" target="_blank" rel="noopener">desenvolvido por <b>@naves_edson</b></a>
   </div>
@@ -136,6 +143,45 @@
   <div id="janela-conteudo" class="janela-conteudo"></div>
 </dialog>
 
+<!-- Planejador da grade -->
+<dialog id="janela-plano" class="janela janela-plano" aria-labelledby="plano-titulo">
+  <div class="janela-topo">
+    <h2 id="plano-titulo">Planejar a grade</h2>
+    <button type="button" class="fechar" id="fechar-plano" aria-label="Fechar">×</button>
+  </div>
+  <div class="plano">
+    <div class="plano-celular">
+      <div class="perfil-topo"><span class="avatar"><img src="logos/monograma-cal.svg" alt=""></span><b>goya.terra</b><span>Grade do perfil</span></div>
+      <div class="plano-grade" id="plano-grade"></div>
+      <p class="plano-legenda"><span class="leg leg-fix"></span>fixado <span class="leg leg-novo"></span>próximos posts · as laterais são cortadas na grade (3:4)</p>
+    </div>
+    <div class="plano-lado">
+      <section>
+        <h3>Próximos posts <small>na ordem de publicação</small></h3>
+        <label class="check"><input type="checkbox" id="plano-incluir" checked> Incluir o post que estou fazendo agora</label>
+        <ol class="plano-lista" id="plano-lista"></ol>
+        <button type="button" class="secundario" id="plano-adicionar">+ Adicionar de “Meus posts”</button>
+        <div class="plano-escolha" id="plano-escolha" hidden></div>
+      </section>
+      <section>
+        <h3>Perfil atual</h3>
+        <p class="plano-fonte" id="plano-fonte"></p>
+        <div class="plano-botoes">
+          <button type="button" class="principal" id="plano-atualizar" hidden>Atualizar do Instagram</button>
+          <label class="secundario botao-arq" id="plano-manual">Adicionar posts atuais (imagens)<input type="file" id="in-perfil" accept="image/*" multiple></label>
+          <button type="button" class="link" id="plano-limpar" hidden>Limpar</button>
+        </div>
+        <p class="ajuda-plano">Toque no alfinete de um post para marcar como <b>fixado</b> (até 3): eles ficam sempre no começo da grade.</p>
+        <button type="button" class="link" id="plano-conectar">Quero que puxe do Instagram sozinho</button>
+      </section>
+      <section>
+        <h3>Ritmo da grade</h3>
+        <ul class="plano-ritmo" id="plano-ritmo"></ul>
+      </section>
+    </div>
+  </div>
+</dialog>
+
 <!-- Ajuda: guia do perfil e tutorial -->
 <dialog id="janela-ajuda" class="janela janela-ajuda" aria-labelledby="ajuda-titulo">
   <div class="janela-topo">
@@ -197,6 +243,7 @@
 
 <div id="aviso" class="toast" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
 <script src="monograma.js"></script>
 <script src="modelos.js"></script>
 <script src="modelos-modular.js"></script>
@@ -206,6 +253,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="ferramenta.js"></script>
 <script src="historico.js"></script>
+<script src="planejador.js"></script>
 <script src="ajuda.js"></script>
 </body>
 </html>
