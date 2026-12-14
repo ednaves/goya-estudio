@@ -187,3 +187,18 @@ body { background: var(--fundo); letter-spacing: .003em; }
 .chip:hover { border-color: var(--pilao); background: #fff; }
 .chip[aria-selected="true"] { background: var(--pilao); border-color: var(--pilao); color: var(--cal); font-weight: 500; }
 @media (max-width: 1080px) { .chips { display: flex; } .chip { flex: 0 0 auto; padding: 6px 12px; } }
+
+/* -------- filtros sempre no mesmo lugar (não dependem da barra de rolagem) -------- */
+.lateral { scrollbar-gutter: stable; }
+@media (min-width: 1081px) { .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* -------- "Comece pela foto": faixa acima da prévia, sem cobrir os modelos -------- */
+.vazio { position: static; inset: auto; display: flex; align-items: center; gap: 14px; width: min(100%, 720px); padding: 10px 12px 10px 16px; background: var(--painel); border: 1px solid var(--linha); border-left: 3px solid var(--laterita); backdrop-filter: none; }
+.vazio[hidden] { display: none; }
+.vazio .mono-vazio { height: 32px; margin: 0; flex: none; }
+.vazio .vazio-texto { flex: 1; font-size: 13px; line-height: 1.35; color: var(--suave); }
+.vazio .vazio-texto b { font-weight: 500; color: var(--pilao); font-size: 14px; }
+.vazio .principal { flex: none; padding: 10px 16px; font-size: 12px; }
+@media (max-width: 560px) { .vazio { flex-wrap: wrap; } .vazio .principal { width: 100%; } }
+.cores { gap: 4px; }
+.cor { width: 48px; }

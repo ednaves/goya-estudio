@@ -163,21 +163,6 @@ MODELOS.push(
     cantos: CANTOS,
     render: d => renderSelo('story', d),
   },
-  {
-    // Capa para os destaques do perfil: o Instagram mostra só um círculo no centro
-    id: 's15', nome: 'Story · Capa de destaque', formato: 'story', serie: 'destaque',
-    campos: ['estilo', 'fundo'],
-    padrao: { estilo: 'cor', fundo: 'laterita' },
-    estilos: { cor: 'Cor lisa', estratos: 'Estratos', linhas: 'Linhas' },
-    render(d) {
-      const { w, h } = FORMATO.story, alt = 460, lw = larguraSelo(alt), par = PAR[d.fundo];
-      let fundoHtml = '', cor = par.simbolo === 'cal' || par.texto === 'cal' ? 'cal' : 'pilao';
-      if (d.estilo === 'estratos') { fundoHtml = padrao(0, 0, w, h, PADROES.estratos, { zoom: 2.4, pos: '40% 45%' }); cor = 'cal'; }
-      if (d.estilo === 'linhas') fundoHtml = padrao(0, 0, w, h, d.fundo === 'pilao' ? PADROES['traco-cal'] : PADROES['traco-pilao'], { zoom: 2.2, pos: '30% 50%' });
-      const disco = d.estilo === 'estratos' ? `<div class="blk" style="left:${(w - 640) / 2}px;top:${(h - 640) / 2}px;width:640px;height:640px;border-radius:50%;background:${COR.pilao}"></div>` : '';
-      return tela('story', d.fundo, fundoHtml + disco + seloMono((w - lw) / 2, (h - alt) / 2, alt, cor));
-    },
-  },
 );
 
 /* Assinatura G · T ou monograma: todo modelo que desenha o G · T compacto

@@ -44,10 +44,9 @@ const CATEGORIAS = [
   ['foto', 'Só fotos', ['f00', 's00', 'g01', 's16', 'g02', 'g03', 'g04', 'f17', 's14']],
   ['gt', 'Foto + símbolo', ['f01', 's01', 'm01', 's08', 'f02', 'f09']],
   ['fototexto', 'Foto + texto', ['f06', 'f08', 'f10', 'f12', 'm05', 'm06', 'm07', 's02', 's03', 's06']],
-  ['texto', 'Texto e símbolo', ['f05', 'm03', 'm02', 's05', 's09']],
+  ['texto', 'Texto', ['f05', 'm03', 's05']],
   ['logo', 'Com logotipo', ['f03', 'f04', 'f07', 'm08', 's07']],
   ['aviso', 'Avisos', ['f11', 's12']],
-  ['destaque', 'Capas de destaque', ['s15']],
 ];
 const categoriaDe = m => (CATEGORIAS.find(c => c[2].includes(m.variacaoDe || m.id)) || [])[0];
 
@@ -127,9 +126,7 @@ const PARA_QUE = {
   s06: 'Ficha rápida de um projeto, com foto.',
   f05: 'Uma pergunta ou frase em destaque, sem foto.',
   m03: 'Texto mais longo, para explicar algo com calma.',
-  m02: 'Uma letra gigante do símbolo. Serve de pausa na grade.',
   s05: 'Para abrir a caixa de perguntas nos stories.',
-  s09: 'Uma letra gigante do símbolo.',
   f03: 'Foto com a assinatura completa: logotipo e contatos.',
   f04: 'Foto com o logotipo grande. Boa para apresentar o escritório.',
   f07: 'Os dados do projeto: local, ano, área, técnica.',
@@ -137,7 +134,6 @@ const PARA_QUE = {
   s07: 'Capa com o logotipo sobre a foto.',
   f11: 'Avisos importantes, com o padrão de estratos.',
   s12: 'Avisos importantes, com o padrão de estratos.',
-  s15: 'Capa para os destaques do perfil.',
 };
 const paraQue = m => PARA_QUE[m.variacaoDe || m.id] || PARA_QUE[chaveDados(m.id)] || '';
 

@@ -66,13 +66,6 @@ MODELOS.push(
   },
 
   {
-    id: 'm02', nome: 'Letra gigante', formato: 'feed', serie: 'modular',
-    campos: ['letra', 'fundo', 'legenda'],
-    padrao: { letra: 'G', fundo: 'cal' },
-    render: d => renderLetra('feed', d),
-  },
-
-  {
     id: 'm03', nome: 'Texto corrido', formato: 'feed', serie: 'modular',
     campos: ['texto', 'rodape1', 'rodape2', 'fundo'],
     padrao: {
@@ -190,10 +183,4 @@ MODELOS.push(
     },
   },
 
-  {
-    id: 's09', nome: 'Story · Letra gigante', formato: 'story', serie: 'modular',
-    campos: ['letra', 'fundo', 'legenda'],
-    padrao: { letra: 'G', fundo: 'pilao' },
-    render: d => renderLetra('story', d),
-  },
 );

@@ -42,10 +42,6 @@ const EXEMPLOS = {
 // Série modular (referência) e série padrão
 EXEMPLOS.referencia = [
   ...Object.keys(COMPOSICOES).map((k, i) => ['m01', { composicao: k, foto: A([3, 5, 1, 2, 7, 6, 11, 4, 8, 10][i]), _rotulo: 'Modular · ' + COMPOSICOES[k].nome }]),
-  ['m02', { letra: 'G', _rotulo: 'Letra gigante · G' }],
-  ['m02', { letra: 'ponto', fundo: 'laterita', _rotulo: 'Letra gigante · ponto' }],
-  ['m02', { letra: 'diagonal', fundo: 'pilao', _rotulo: 'Letra gigante · diagonal' }],
-  ['m02', { letra: 'T', fundo: 'saibro', _rotulo: 'Letra gigante · T' }],
   ['m03', {}],
   ['m05', { foto: A(5) }],
   ['m06', { foto: A(9) }],
@@ -61,7 +57,6 @@ EXEMPLOS.carrossel = [
 EXEMPLOS.storyNovo = [
   ['s08', { foto: A(6) }],
   ['s08', { composicao: 'canto-sup', foto: A(3), _rotulo: 'Story · Modular canto superior' }],
-  ['s09', { letra: 'G', fundo: 'pilao', _rotulo: 'Story · Letra gigante G' }],
   ['s12', {}],
 ];
 
