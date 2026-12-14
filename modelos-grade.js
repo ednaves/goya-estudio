@@ -97,3 +97,72 @@ for (const n of [2, 3, 4]) {
     },
   });
 }
+
+/* --------------------------- Foto + selo (monograma) --------------------------- */
+const CANTOS = { 'inf-dir': 'Embaixo à direita', 'inf-esq': 'Embaixo à esquerda', 'sup-dir': 'Em cima à direita', 'sup-esq': 'Em cima à esquerda' };
+function renderSelo(fmt, d) {
+  const { w, h, m } = FORMATO[fmt], alt = fmt === 'story' ? 150 : 120, lw = larguraSelo(alt);
+  const topo = fmt === 'story' ? 220 : m, base = fmt === 'story' ? h - 280 - alt : h - m - alt;
+  const x = d.canto.endsWith('dir') ? w - m - lw : m, y = d.canto.startsWith('sup') ? topo : base;
+  const lado = d.canto.startsWith('sup') ? 'topo' : 'base';
+  return tela(fmt, 'pilao', foto(d.foto, 0, 0, w, h, d.posFoto) + sombra(lado, fmt === 'story' ? 560 : 380, 0.32) + seloMono(x, y, alt, d.corSimbolo));
+}
+MODELOS.push(
+  {
+    id: 'f17', nome: 'Foto + selo', formato: 'feed', serie: 'foto',
+    campos: ['foto', 'posFoto', 'canto', 'corSimbolo'],
+    padrao: { canto: 'inf-dir', corSimbolo: 'cal' },
+    cantos: CANTOS,
+    render: d => renderSelo('feed', d),
+  },
+  {
+    id: 's14', nome: 'Story · Foto + selo', formato: 'story', serie: 'foto',
+    campos: ['foto', 'posFoto', 'canto', 'corSimbolo'],
+    padrao: { canto: 'inf-dir', corSimbolo: 'cal' },
+    cantos: CANTOS,
+    render: d => renderSelo('story', d),
+  },
+  {
+    // Capa para os destaques do perfil: o Instagram mostra só um círculo no centro
+    id: 's15', nome: 'Story · Capa de destaque', formato: 'story', serie: 'destaque',
+    campos: ['estilo', 'fundo'],
+    padrao: { estilo: 'cor', fundo: 'laterita' },
+    estilos: { cor: 'Cor lisa', estratos: 'Estratos', linhas: 'Linhas' },
+    render(d) {
+      const { w, h } = FORMATO.story, alt = 460, lw = larguraSelo(alt), par = PAR[d.fundo];
+      let fundoHtml = '', cor = par.simbolo === 'cal' || par.texto === 'cal' ? 'cal' : 'pilao';
+      if (d.estilo === 'estratos') { fundoHtml = padrao(0, 0, w, h, PADROES.estratos, { zoom: 2.4, pos: '40% 45%' }); cor = 'cal'; }
+      if (d.estilo === 'linhas') fundoHtml = padrao(0, 0, w, h, d.fundo === 'pilao' ? PADROES['traco-cal'] : PADROES['traco-pilao'], { zoom: 2.2, pos: '30% 50%' });
+      const disco = d.estilo === 'estratos' ? `<div class="blk" style="left:${(w - 640) / 2}px;top:${(h - 640) / 2}px;width:640px;height:640px;border-radius:50%;background:${COR.pilao}"></div>` : '';
+      return tela('story', d.fundo, fundoHtml + disco + seloMono((w - lw) / 2, (h - alt) / 2, alt, cor));
+    },
+  },
+);
+
+/* Assinatura G · T ou monograma: todo modelo que desenha o G · T compacto
+   ganha a opção "Assinatura". MARCA vale só enquanto a peça é desenhada. */
+function aplicarAssinatura() {
+  for (const m of MODELOS) {
+    if (m._assinatura) continue;
+    m._assinatura = true;
+    const original = m.render;
+    m.render = function (d) {
+      const antes = MARCA;
+      MARCA = d && d.marca === 'mono' ? 'mono' : 'gt';
+      try { return original.call(this, d); } finally { MARCA = antes; }
+    };
+    let usa = false;
+    try { usa = m.render({ ...m.padrao, marca: 'mono', simbolo: 'completo' }).includes('pc mono'); } catch { usa = false; }
+    if (usa && !m.campos.includes('marca') && m.serie !== 'destaque' && !['f17', 's14'].includes(m.id)) {
+      const i = m.campos.indexOf('fundo');
+      m.campos = i >= 0 ? [...m.campos.slice(0, i), 'marca', ...m.campos.slice(i)] : [...m.campos, 'marca'];
+      m.padrao = { marca: 'gt', ...m.padrao };
+    }
+  }
+}
+aplicarAssinatura();
+// no "Foto + G · T" a assinatura só muda na posição Completo (G · T compacto)
+for (const id of ['f01', 's01']) {
+  const m = MODELOS.find(x => x.id === id);
+  if (m && !m.campos.includes('marca')) { m.campos = [...m.campos, 'marca']; m.padrao = { marca: 'gt', ...m.padrao }; }
+}

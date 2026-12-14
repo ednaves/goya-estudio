@@ -458,3 +458,6 @@ function dadosDoSlide(s, banco, i, total) {
 
 const renderSlide = (s, banco, i, total) =>
   MODELOS.find(x => x.id === s.tipo).render(dadosDoSlide(s, banco, i, total));
+
+// os slides de carrossel também ganham a opção G · T / monograma
+if (typeof aplicarAssinatura === 'function') aplicarAssinatura();

@@ -57,12 +57,30 @@ function peca(nome, cor, cap) {
 }
 
 // Monograma completo G·T
+/* Assinatura compacta: "gt" = G · T lado a lado; "mono" = monograma entrelaçado.
+   O modelo escolhe pela opção "Assinatura" (campo marca); MARCA vale durante
+   o desenho de cada peça (ver aplicarAssinatura no fim de modelos-grade.js). */
+let MARCA = 'gt';
+const MONO_ESCALA = 1.3;   // o monograma é vertical: um pouco mais alto que a linha do G · T
+const alturaMono = cap => cap * MONO_ESCALA;
+function seloMono(x, y, altura, cor) {
+  const [, , vw, vh] = MONO_VB.split(' ').map(Number), w = altura * vw / vh;
+  return `<svg class="pc mono" style="left:${x}px;top:${y}px" width="${w}" height="${altura}" viewBox="${MONO_VB}">${
+    MONO_PATHS.map(d => `<path d="${d}" fill="${COR[cor] || cor}"/>`).join('')}</svg>`;
+}
+const larguraSelo = altura => { const [, , vw, vh] = MONO_VB.split(' ').map(Number); return altura * vw / vh; };
+
 function monograma(x, y, cap, cor) {
+  if (MARCA === 'mono') {
+    // centralizado na mesma faixa de altura do G · T
+    const h = alturaMono(cap);
+    return seloMono(x, y - (h - cap) / 2, h, cor);
+  }
   const w = cap * 732 / MONO_H;
   return `<svg class="pc" style="left:${x}px;top:${y}px" width="${w}" height="${cap}" viewBox="0 0 732 333">${
     ['G', 'dot', 'T'].map(n => `<path d="${GT_PATHS[n]}" fill="${COR[cor] || cor}"/>`).join('')}</svg>`;
 }
-const larguraMonograma = cap => cap * 732 / MONO_H;
+const larguraMonograma = cap => (MARCA === 'mono' ? larguraSelo(alturaMono(cap)) : cap * 732 / MONO_H);
 
 /* As 9 posições do manual (Símbolo modular, pág. 74).
    A ordem não muda (G, ponto, T), nem o tamanho. Muda só a posição. */
@@ -146,7 +164,7 @@ function info(x, y, w, cor, tam = 17, semNome = false) {
     cols.map(t => `<span>${br(t)}</span>`).join('')}</div>`;
 }
 // Confere a regra numa peça já desenhada (usada na galeria e na revisão)
-const violaRegra = html => /class="pc"/.test(html) && (/class="logo"/.test(html) || /GOYA TERRA/.test(html));
+const violaRegra = html => /class="pc[ "]/.test(html) && (/class="logo"/.test(html) || /GOYA TERRA/.test(html));
 const alturaInfo = (tam = 17) => tam * 1.2 * 3;
 
 function texto(x, y, w, conteudo, { tam = 80, peso = 300, cor = 'pilao', lh = 1.06, ls = -0.01, base = false, alinhar = 'left' } = {}) {

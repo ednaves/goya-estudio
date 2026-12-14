@@ -1,0 +1,155 @@
+/* =====================================================================
+   GOYA TERRA · Estúdio de posts — tema "terra"
+   A pele da ferramenta com a linguagem da marca: pilão, cal, laterita,
+   saibro e cerne; cantos retos, linhas finas, rótulos em caixa alta
+   espaçada (como nas artes) e a faixa de estratos da taipa.
+   Carregado depois de ferramenta.css: só muda a aparência.
+   ===================================================================== */
+
+:root {
+  --fundo: #EFE4D2;          /* terra clara da área da prévia */
+  --painel: #FFF7E6;         /* cal */
+  --linha: rgba(52, 33, 19, .14);
+  --linha-forte: rgba(52, 33, 19, .32);
+  --suave: #7A5C48;
+  --raio: 2px;
+}
+
+body { background: var(--fundo); letter-spacing: .003em; }
+::selection { background: var(--saibro); color: var(--pilao); }
+
+/* ------------------------------ topo ------------------------------ */
+.barra { height: 64px; padding: 0 24px; background: var(--pilao); gap: 28px; }
+.assinatura-topo { display: flex; align-items: center; gap: 14px; }
+.mono-topo { height: 30px; width: auto; }
+.assinatura-topo .marca { height: 15px; }
+.estudio { padding-left: 14px; border-left: 1px solid rgba(255,247,230,.22); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--saibro); font-weight: 500; }
+.modos { background: none; padding: 0; gap: 26px; border-radius: 0; }
+.modos button { padding: 21px 2px 19px; border-radius: 0; color: rgba(255,247,230,.6); font-size: 14px; letter-spacing: .04em; border-bottom: 2px solid transparent; }
+.modos button:hover { color: var(--cal); }
+.modos button[aria-pressed="true"] { background: none; color: var(--cal); border-bottom-color: var(--laterita); }
+.modos button .ic { opacity: .8; }
+.modos button[aria-pressed="true"] .ic-car { box-shadow: 4px -3px 0 -1.5px var(--pilao), 4px -3px 0 0 currentColor; }
+.meus-posts { border-radius: var(--raio); border-color: rgba(255,247,230,.28); letter-spacing: .04em; }
+.ajuda-btn { border-radius: 50%; }
+.credito { font-size: 11px; letter-spacing: .04em; }
+
+/* faixa de estratos: a parede de taipa vista de perto */
+.faixa-estratos { height: 7px; background: url(padroes/goya-terra-pattern-1-completo.png) 30% 42% / 2400px auto; }
+.app { height: calc(100vh - 71px); }
+
+/* ---------------------------- painéis ---------------------------- */
+.lateral { background: var(--painel); }
+.esquerda { border-right: 1px solid var(--linha); }
+.direita { border-left: 1px solid var(--linha); }
+.bloco { padding: 22px 22px 24px; border-bottom: 1px solid var(--linha); }
+.bloco h2 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--pilao); }
+.bloco h2 .num { font-size: 12px; letter-spacing: .04em; color: var(--laterita); font-weight: 500; min-width: 18px; }
+.bloco h2 b { display: none; }
+.ajuda { color: var(--suave); }
+
+/* filtros: texto com sublinhado, não pílula */
+.chips { gap: 4px 14px; margin-bottom: 18px; }
+.chip { border: 0; border-bottom: 1.5px solid transparent; background: none; border-radius: 0; padding: 3px 0; font-size: 13px; color: var(--suave); }
+.chip:hover { color: var(--pilao); border-color: var(--linha-forte); }
+.chip[aria-selected="true"] { background: none; color: var(--pilao); border-bottom-color: var(--laterita); font-weight: 500; }
+.grupo { font-size: 10.5px; letter-spacing: .16em; color: var(--cerne); padding-top: 6px; border-top: 1px solid var(--linha); margin-top: 14px; }
+.grupo:first-child { border-top: 0; padding-top: 0; }
+
+/* miniaturas */
+.mini .quadro, .opcao .quadro, .mini-slide .quadro, .layout-atual .quadro { border-radius: 0; outline: 1px solid var(--linha); }
+.mini:hover .quadro, .opcao:hover .quadro { outline: 1px solid var(--cerne); }
+.mini.ativo .quadro, .opcao.ativo .quadro, .mini-slide.ativo .quadro { outline: 2px solid var(--laterita); outline-offset: 2px; }
+.mini span, .opcao span { font-size: 11.5px; letter-spacing: .01em; }
+.mini em { color: var(--laterita); }
+
+/* ---------------------------- prévia ---------------------------- */
+.palco {
+  background:
+    linear-gradient(rgba(239, 228, 210, .9), rgba(239, 228, 210, .9)),
+    url(padroes/goya-terra-pattern-3-pilao-completo.png) 50% 40% / 2600px auto;
+}
+.previa .quadro { border-radius: 0; box-shadow: 0 1px 0 rgba(52,33,19,.08), 0 30px 60px -20px rgba(52,33,19,.35); }
+.pilula { border-radius: var(--raio); border-color: var(--linha-forte); background: var(--painel); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.pilula:hover { border-color: var(--pilao); }
+.dica { font-size: 12px; letter-spacing: .02em; }
+.alternar { font-size: 13px; }
+.alternar .trilho { border-radius: 2px; background: rgba(52,33,19,.2); }
+.alternar .trilho::after { border-radius: 1px; }
+
+/* começo guiado */
+.vazio { background: rgba(239, 228, 210, .82); backdrop-filter: blur(4px); }
+.cartao-vazio { border-radius: 0; border: 0; border-top: 3px solid var(--laterita); background: var(--painel); padding: 34px 40px 36px; box-shadow: 0 30px 60px -24px rgba(52,33,19,.35); }
+.cartao-vazio b { font-weight: 300; font-size: 26px; letter-spacing: -.01em; }
+.mono-vazio { height: 64px; width: auto; margin-bottom: 4px; }
+
+/* botões */
+.principal { border-radius: var(--raio); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.principal.grande { font-size: 13px; padding: 15px 30px; }
+.principal.escuro { background: var(--pilao); }
+.secundario { border-radius: var(--raio); border-color: var(--linha-forte); background: var(--painel); }
+.secundario:hover:not(:disabled) { border-color: var(--pilao); }
+.secundario.grande-sec { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.medida { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--cerne); }
+
+/* ---------------------------- ajustes ---------------------------- */
+.campo .rot, .rot-fotos { font-size: 10.5px; letter-spacing: .14em; color: var(--cerne); }
+.campo input[type=text], .campo textarea, .legenda textarea { border-radius: var(--raio); border-color: var(--linha-forte); background: #FFFDF8; }
+.campo input:focus, .campo textarea:focus { outline: 1.5px solid var(--laterita); }
+.cor i { border-radius: 50%; }
+.cor.ativo i { box-shadow: 0 0 0 2px var(--painel), 0 0 0 3.5px var(--laterita); }
+.slot, .botao-arquivo { border-radius: var(--raio); border: 1px dashed var(--cerne); background: #FFFDF8; }
+.slot .miniatura { border-radius: 0; }
+.layout-atual, .estrutura { border-radius: var(--raio); background: #FFFDF8; border-color: var(--linha); }
+.estrutura.ativo { box-shadow: inset 3px 0 0 var(--laterita); border-color: var(--linha-forte); }
+.estrutura b { font-size: 15px; }
+.foto-banco, .opcao-foto { border-radius: 0; }
+.link { color: var(--cerne); }
+.legenda summary { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+
+/* carrossel */
+.fita-wrap::after { font-size: 11px; letter-spacing: .04em; }
+.mini-slide > span { font-size: 10.5px; letter-spacing: .1em; }
+.mini-slide.novo .mais { border-radius: 0; }
+.aviso-marcas { border-radius: var(--raio); background: #F7E3D6; border-color: rgba(167,72,42,.35); }
+
+/* grade do perfil */
+.grade-perfil { border-radius: 0; background: #FFFDF8; box-shadow: 0 30px 60px -24px rgba(52,33,19,.3); }
+.perfil-topo { align-items: center; gap: 8px; justify-content: flex-start; }
+.perfil-topo .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--laterita); display: grid; place-items: center; flex: none; }
+.perfil-topo .avatar img { height: 18px; width: auto; }
+.perfil-topo span:last-child { margin-left: auto; }
+.dica-perfil { border-radius: 0; border: 0; border-left: 3px solid var(--laterita); background: var(--fundo); }
+
+/* janelas e avisos */
+.janela { border-radius: 0; background: var(--painel); }
+.janela-topo { border-bottom: 0; box-shadow: inset 0 -7px 0 -0px transparent; }
+.janela-topo::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: url(padroes/goya-terra-pattern-1-completo.png) 60% 30% / 1800px auto; }
+.janela-topo h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.abas-historico { border-radius: var(--raio); }
+.abas-historico button { border-radius: 1px; }
+.cartoes article, .item-historico .capa { border-radius: 0; }
+.cartoes article { border-top: 3px solid var(--saibro); }
+.ritmo { border-radius: 0; }
+.toast { border-radius: var(--raio); border-left: 3px solid var(--laterita); }
+
+@media (max-width: 1080px) {
+  .estudio, .mono-topo { display: none; }
+  .modos { gap: 18px; }
+  .modos button { padding: 14px 2px 12px; }
+  .app { height: auto; }
+}
+@media (max-width: 560px) {
+  .barra { height: auto; padding: 10px 16px 0; }
+  .modos button { flex: 1; justify-content: center; }
+}
+
+/* ajustes finos */
+.faixa-estratos { height: 10px; background-size: 760px auto; background-position: 20% 38%; }
+.app { height: calc(100vh - 74px); }
+.publicar { gap: 10px; }
+.publicar .principal, .publicar .secundario { white-space: nowrap; letter-spacing: .07em; }
+.principal.grande { padding: 14px 26px; }
+.secundario.grande-sec { padding: 13px 18px; }
+/* "Enviar para o Instagram" só faz sentido em celular/tablet (no computador o menu não oferece o Instagram) */
+@media (hover: hover) and (pointer: fine) { #compartilhar { display: none !important; } }

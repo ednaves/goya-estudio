@@ -7,10 +7,12 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="pecas.css">
 <link rel="stylesheet" href="ferramenta.css">
+<link rel="icon" href="logos/monograma-laterita.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tema.css">
 </head>
 <body data-modo="feed">
 <header class="barra">
-  <img src="logos/logo-cal.svg" alt="Goya Terra" class="marca">
+  <div class="assinatura-topo"><img src="logos/monograma-cal.svg" alt="" class="mono-topo"><img src="logos/logo-cal.svg" alt="Goya Terra" class="marca"><span class="estudio">Estúdio de posts</span></div>
   <nav class="modos" aria-label="O que você quer criar?">
     <button type="button" data-modo="feed" aria-pressed="true"><i class="ic ic-feed" aria-hidden="true"></i>Post</button>
     <button type="button" data-modo="story" aria-pressed="false"><i class="ic ic-story" aria-hidden="true"></i>Story</button>
@@ -22,18 +24,19 @@
     <a class="credito" href="https://www.instagram.com/naves_edson/" target="_blank" rel="noopener">desenvolvido por <b>@naves_edson</b></a>
   </div>
 </header>
+<div class="faixa-estratos" aria-hidden="true"></div>
 
 <main class="app">
   <!-- ESQUERDA: modelos (post/story) ou fotos + estrutura (carrossel) -->
   <aside class="lateral esquerda" aria-label="Modelos">
     <section class="bloco so-post">
-      <h2>Escolha o modelo</h2>
+      <h2><span class="num">01</span>Escolha o modelo</h2>
       <div id="chips" class="chips" role="tablist" aria-label="Tipo de modelo"></div>
       <div id="modelos" class="modelos"></div>
     </section>
 
     <section class="bloco so-car">
-      <h2>Fotos do projeto</h2>
+      <h2><span class="num">01</span>Fotos do projeto</h2>
       <p class="ajuda">Escolha todas de uma vez. Elas entram nos slides na ordem.</p>
       <div id="banco" class="banco"></div>
       <label class="botao-arquivo">
@@ -42,7 +45,7 @@
       </label>
     </section>
     <section class="bloco so-car">
-      <h2>Estrutura do carrossel</h2>
+      <h2><span class="num">02</span>Estrutura do carrossel</h2>
       <div id="estruturas" class="estruturas"></div>
     </section>
   </aside>
@@ -61,7 +64,7 @@
     <div class="area-previa">
       <div id="previa" class="previa feed"></div>
       <div id="grade-perfil" class="grade-perfil" hidden aria-label="Como fica na grade do perfil">
-        <div class="perfil-topo"><b>goyaterra</b><span>Grade do perfil</span></div>
+        <div class="perfil-topo"><span class="avatar"><img src="logos/monograma-cal.svg" alt=""></span><b>goyaterra</b><span>Grade do perfil</span></div>
         <div class="perfil-grade" id="perfil-celulas"></div>
         <p>A grade mostra o post em 3:4: as laterais marcadas na prévia ficam de fora.</p>
         <div class="dica-perfil">
@@ -76,7 +79,7 @@
       </div>
       <div id="vazio" class="vazio">
         <div class="cartao-vazio">
-          <span class="ic-foto" aria-hidden="true"></span>
+          <img src="logos/monograma-laterita.svg" alt="" class="mono-vazio">
           <b id="vazio-titulo">Comece pela foto</b>
           <span id="vazio-texto">Escolha uma foto do projeto ou arraste a imagem para cá.</span>
           <label class="principal">
@@ -110,7 +113,7 @@
   <!-- DIREITA: personalizar -->
   <aside class="lateral direita" aria-label="Personalizar">
     <section class="bloco">
-      <h2 id="titulo-ajustes">Personalize</h2>
+      <h2><span class="num" id="num-ajustes">02</span><span id="titulo-ajustes">Personalize</span></h2>
       <div id="acoes-slide" class="acoes-slide so-car"></div>
       <div id="ajustes" class="ajustes"></div>
       <button type="button" class="link" id="restaurar">Voltar ao original deste modelo</button>

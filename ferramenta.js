@@ -24,9 +24,12 @@ const CAMPO = {
   rodape1:    { rot: 'Rodapé à esquerda' },
   rodape2:    { rot: 'Rodapé à direita' },
   fundo:      { rot: 'Cor de fundo', tipo: 'cor', op: ['cal', 'pilao', 'laterita', 'saibro', 'cerne'] },
-  corSimbolo: { rot: 'Cor do G · T', tipo: 'cor', op: ['cal', 'pilao', 'saibro'] },
+  corSimbolo: { rot: 'Cor do símbolo', tipo: 'cor', op: ['cal', 'pilao', 'saibro'] },
   simbolo:    { rot: 'Posição do G · T', tipo: 'visual', op: () => LAYOUTS },
   arranjo:    { rot: 'Composição', tipo: 'visual', op: m => m.arranjos },
+  marca:      { rot: 'Assinatura', tipo: 'visual', op: () => ({ gt: 'G · T', mono: 'Monograma' }) },
+  canto:      { rot: 'Posição do selo', tipo: 'visual', op: m => m.cantos },
+  estilo:     { rot: 'Estilo', tipo: 'visual', op: m => m.estilos },
   composicao: { rot: 'Composição', tipo: 'visual', op: () => Object.fromEntries(Object.entries(COMPOSICOES).map(([k, v]) => [k, v.nome.replace('Foto ', '')])) },
   letra:      { rot: 'Letra', tipo: 'visual', op: () => ({ G: 'G', T: 'T', ponto: 'Ponto', diagonal: 'Diagonal' }) },
   lado:       { rot: 'Lado', tipo: 'visual', op: () => ({ esquerda: 'Esquerda', direita: 'Direita' }) },
@@ -39,11 +42,12 @@ const NOME_FOTO = ['Foto', '2ª foto', '3ª foto', '4ª foto'];
 const CATEGORIAS = [
   ['foto', 'Só a foto', ['f00', 's00']],
   ['grade', 'Grade de fotos', ['g02', 'g03', 'g04']],
-  ['gt', 'Foto + G · T', ['f01', 's01', 'm01', 's08', 'f02', 'f09']],
+  ['gt', 'Foto + símbolo', ['f01', 's01', 'f17', 's14', 'm01', 's08', 'f02', 'f09']],
   ['fototexto', 'Foto + texto', ['f06', 'f08', 'f10', 'f12', 'm05', 'm06', 'm07', 's02', 's03', 's06']],
   ['texto', 'Texto e símbolo', ['f05', 'm03', 'm02', 's05', 's09']],
   ['logo', 'Com logotipo', ['f03', 'f04', 'f07', 'm08', 's07']],
   ['aviso', 'Avisos', ['f11', 's12']],
+  ['destaque', 'Capas de destaque', ['s15']],
 ];
 const categoriaDe = m => (CATEGORIAS.find(c => c[2].includes(m.variacaoDe || m.id)) || [])[0];
 
@@ -116,7 +120,7 @@ function encaixar(q) {
   const t = q.querySelector('.tela');
   if (t) t.style.transform = `scale(${q.clientWidth / FORMATO[fmtDe(q)].w})`;
 }
-const quadro = (fmt, html) => `<div class="quadro" style="aspect-ratio:${FORMATO[fmt].w}/${FORMATO[fmt].h}">${html}</div>`;
+const quadro = (fmt, html) => `<div class="quadro" aria-hidden="true" style="aspect-ratio:${FORMATO[fmt].w}/${FORMATO[fmt].h}">${html}</div>`;
 const encaixarTodos = raiz => requestAnimationFrame(() => raiz.querySelectorAll('.quadro').forEach(encaixar));
 const timers = {};
 const depois = (k, fn, ms = 250) => { clearTimeout(timers[k]); timers[k] = setTimeout(fn, ms); };
@@ -348,7 +352,7 @@ function ativarArrastoFita() {
    lado a lado. As duas partes do carrossel contínuo contam como uma só. */
 function marcaDoHtml(html) {
   if (/class="logo"/.test(html) || /GOYA TERRA/.test(html)) return 'logo';
-  if (/class="pc"/.test(html)) return 'gt';
+  if (/class="pc[ "]/.test(html)) return 'gt';
   return null;
 }
 function analisarMarcas() {
@@ -510,6 +514,7 @@ function desenharAjustes() {
 
   if (ehCarrossel()) {
     $('#titulo-ajustes').textContent = `Slide ${pad2(E.sel + 1)} de ${pad2(slides().length)}`;
+    $('#num-ajustes').textContent = '03';
     desenharAcoesSlide();
     const card = el('div', { className: 'layout-atual' });
     card.innerHTML = `${quadro('feed', m.render(d))}<div><small>Layout</small><b>${m.nome}</b><button type="button" class="secundario">Trocar layout</button></div>`;
@@ -518,6 +523,7 @@ function desenharAjustes() {
     encaixarTodos(card);
   } else {
     $('#titulo-ajustes').textContent = 'Personalize';
+    $('#num-ajustes').textContent = '02';
   }
 
   // versão (mesmo modelo, outra disposição)
@@ -583,6 +589,7 @@ function desenharAjustes() {
     const def = CAMPO[c];
     if (!def) continue;
     if (c === 'parte' && !ehCarrossel()) continue;
+    if (c === 'marca' && 'simbolo' in d && d.simbolo !== 'completo') continue;   // assinatura só no G · T compacto
     const valor = loja[c] ?? m.padrao[c] ?? '';
     const campo = el(def.tipo === 'area' || !def.tipo ? 'label' : 'div', { className: 'campo' });
     campo.appendChild(el('span', { className: 'rot' }, def.rot));
@@ -895,4 +902,19 @@ document.fonts.load('300 40px "Ancizar Sans"').finally(() => {
   desenharModelos();
   marcarModeloAtivo();
   desenharTudo();
+});
+
+/* Demonstração (para revisão visual): ferramenta.html#demo=f12 ou #demo=carrossel
+   carrega fotos de exemplo do próprio site. Não afeta o uso normal. */
+window.addEventListener('load', async () => {
+  const m = location.hash.match(/^#demo(?:=(\w+))?/);
+  if (!m) return;
+  await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 300));
+  const arquivo = async n => new File([await (await fetch(`amostras/${String(n).padStart(2, '0')}.jpg`)).blob()], `f${n}.jpg`, { type: 'image/jpeg' });
+  if (m[1] === 'carrossel') { trocarModo('carrossel'); await adicionarAoBanco(await Promise.all([1, 2, 3, 4, 5, 6, 7].map(arquivo))); return; }
+  if (m[1] && modeloPorId(m[1])?.formato === 'story') trocarModo('story');
+  await definirFotoPost('foto', await arquivo(7));
+  if (m[1] && modeloPorId(m[1])) { E.modelo[E.modo] = m[1]; marcarModeloAtivo(); desenharTudo(); }
+  $('#aviso').classList.remove('visivel');
 });
