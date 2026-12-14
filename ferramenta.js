@@ -27,6 +27,7 @@ const CAMPO = {
   corSimbolo: { rot: 'Cor do símbolo', tipo: 'cor', op: ['cal', 'pilao', 'saibro'] },
   simbolo:    { rot: 'Posição do G · T', tipo: 'visual', op: () => LAYOUTS },
   arranjo:    { rot: 'Composição', tipo: 'visual', op: m => m.arranjos },
+  moldura:    { rot: 'Moldura', tipo: 'visual', op: m => m.molduras },
   marca:      { rot: 'Assinatura', tipo: 'visual', op: () => ({ gt: 'G · T', mono: 'Monograma' }) },
   canto:      { rot: 'Posição do selo', tipo: 'visual', op: m => m.cantos },
   estilo:     { rot: 'Estilo', tipo: 'visual', op: m => m.estilos },
@@ -35,14 +36,13 @@ const CAMPO = {
   lado:       { rot: 'Lado', tipo: 'visual', op: () => ({ esquerda: 'Esquerda', direita: 'Direita' }) },
   parte:      { rot: 'Parte do carrossel contínuo', tipo: 'visual', op: () => ({ 1: 'Slide 1', 2: 'Slide 2' }) },
 };
-const NOME_COR = { cal: 'Cal', pilao: 'Pilão', laterita: 'Laterita', saibro: 'Saibro', cerne: 'Cerne' };
+const NOME_COR = { cal: 'Cal', branco: 'Branco', pilao: 'Pilão', laterita: 'Laterita', saibro: 'Saibro', cerne: 'Cerne' };
 const NOME_FOTO = ['Foto', '2ª foto', '3ª foto', '4ª foto'];
 
 // Categorias da lista de modelos (pelo id do modelo original)
 const CATEGORIAS = [
-  ['foto', 'Só a foto', ['f00', 's00']],
-  ['grade', 'Grade de fotos', ['g02', 'g03', 'g04']],
-  ['gt', 'Foto + símbolo', ['f01', 's01', 'f17', 's14', 'm01', 's08', 'f02', 'f09']],
+  ['foto', 'Só fotos', ['f00', 's00', 'g01', 's16', 'g02', 'g03', 'g04', 'f17', 's14']],
+  ['gt', 'Foto + símbolo', ['f01', 's01', 'm01', 's08', 'f02', 'f09']],
   ['fototexto', 'Foto + texto', ['f06', 'f08', 'f10', 'f12', 'm05', 'm06', 'm07', 's02', 's03', 's06']],
   ['texto', 'Texto e símbolo', ['f05', 'm03', 'm02', 's05', 's09']],
   ['logo', 'Com logotipo', ['f03', 'f04', 'f07', 'm08', 's07']],
@@ -73,7 +73,9 @@ const modelosDoFormato = fmt => MODELOS
   .filter(m => m.formato === fmt && !m.soCarrossel && m.id !== 'm04' && categoriaDe(m) && !ehVersaoSecundaria(m))
   .sort((a, b) => {
     const ca = CATEGORIAS.findIndex(c => c[0] === categoriaDe(a)), cb = CATEGORIAS.findIndex(c => c[0] === categoriaDe(b));
-    return (ca - cb) || (posicao(a) - posicao(b));
+    // dentro da categoria, vale a ordem da lista em CATEGORIAS
+    const ordem = m => { const c = CATEGORIAS.find(c => c[0] === categoriaDe(m)); const i = c ? c[2].indexOf(m.variacaoDe || m.id) : -1; return i < 0 ? 99 : i; };
+    return (ca - cb) || (ordem(a) - ordem(b)) || (posicao(a) - posicao(b));
   });
 
 /* Versões: modelos que são o mesmo layout com outra disposição aparecem como UM
@@ -94,6 +96,50 @@ function nomeVersao(id) {
   if (GRUPOS_EXTRA.some(g => g.includes(id))) return m.nome.replace(/^Capa · /, '');
   return 'Padrão';
 }
+
+
+/* Para que serve cada modelo (aparece no Personalize e ao passar o mouse) */
+const PARA_QUE = {
+  f00: 'A foto inteira, sem nada por cima. Deve ser a maioria dos posts.',
+  s00: 'A foto inteira, sem nada por cima.',
+  g01: 'Uma foto com moldura. Dá respiro e deixa o feed elegante.',
+  s16: 'Uma foto com moldura, com respiro em volta.',
+  g02: 'Duas fotos do mesmo projeto, sem marca.',
+  g03: 'Três fotos do mesmo projeto, sem marca.',
+  g04: 'Quatro fotos do mesmo projeto, sem marca.',
+  f01: 'Foto inteira com o G · T. Assinatura forte: use com moderação.',
+  s01: 'Foto inteira com o G · T.',
+  f17: 'Foto inteira com o monograma pequeno num canto. Assinatura discreta.',
+  s14: 'Foto inteira com o monograma pequeno num canto.',
+  m01: 'Foto num canto e o G · T distribuído. Visual de revista.',
+  s08: 'Foto num canto e o G · T distribuído.',
+  f02: 'Foto deslocada na moldura, com o G · T ao lado.',
+  f09: 'Duas fotos com o G · T no espaço livre.',
+  f06: 'Cor da marca, uma foto e uma frase curta.',
+  f08: 'Capa para apresentar um projeto: nome, local e ano.',
+  f10: 'Um texto curto sobre a obra, com foto de apoio.',
+  f12: 'Foto inteira com o nome e o local do projeto.',
+  m05: 'Para chamadas: vaga, evento, novidade.',
+  m06: 'Anuncia um projeto novo, com foto e informações.',
+  m07: 'Título forte, foto e uma frase de efeito.',
+  s02: 'Foto com o nome do projeto, em moldura.',
+  s03: 'Avisa que tem post novo no feed.',
+  s06: 'Ficha rápida de um projeto, com foto.',
+  f05: 'Uma pergunta ou frase em destaque, sem foto.',
+  m03: 'Texto mais longo, para explicar algo com calma.',
+  m02: 'Uma letra gigante do símbolo. Serve de pausa na grade.',
+  s05: 'Para abrir a caixa de perguntas nos stories.',
+  s09: 'Uma letra gigante do símbolo.',
+  f03: 'Foto com a assinatura completa: logotipo e contatos.',
+  f04: 'Foto com o logotipo grande. Boa para apresentar o escritório.',
+  f07: 'Os dados do projeto: local, ano, área, técnica.',
+  m08: 'Apresentação do escritório, com logotipo.',
+  s07: 'Capa com o logotipo sobre a foto.',
+  f11: 'Avisos importantes, com o padrão de estratos.',
+  s12: 'Avisos importantes, com o padrão de estratos.',
+  s15: 'Capa para os destaques do perfil.',
+};
+const paraQue = m => PARA_QUE[m.variacaoDe || m.id] || PARA_QUE[chaveDados(m.id)] || '';
 
 function dadosDoPost(m) {
   const d = { ...m.padrao, ...(E.dados[chaveDados(m.id)] || {}), foto: E.fotos.foto, foto2: E.fotos.foto2 || E.fotos.foto,
@@ -129,6 +175,14 @@ function avisar(txt) {
   const t = $('#aviso');
   t.textContent = txt; t.classList.add('visivel');
   depois('toast', () => t.classList.remove('visivel'), 3200);
+}
+
+// Mensagem clara quando a foto não abre (o mais comum: HEIC do iPhone no computador)
+function motivoFoto(arquivo) {
+  const nome = (arquivo?.name || '').toLowerCase(), tipo = arquivo?.type || '';
+  if (/heic|heif/.test(tipo) || /\.(heic|heif)$/.test(nome))
+    return 'Fotos em HEIC (padrão do iPhone) não abrem no navegador do computador. Exporte como JPG ou use a ferramenta pelo celular.';
+  return 'Não consegui abrir esta foto. Tente outra, em JPG ou PNG.';
 }
 
 async function carregarFoto(arquivo) {
@@ -171,6 +225,7 @@ function desenharModelos() {
     const nv = versoesDe(m.id).length;
     const b = el('button', { type: 'button', className: 'mini' });
     b.dataset.id = m.id;
+    b.title = paraQue(m);
     b.innerHTML = quadro(m.formato, versao.render(dadosDoPost(versao))) + `<span>${m.nome.replace('Story · ', '')}${nv > 1 ? ` <em>${nv} versões</em>` : ''}</span>`;
     b.onclick = () => { E.modelo[E.modo] = E.versaoEscolhida[m.id] || m.id; E.fotoAtiva = 'posFoto'; marcarModeloAtivo(); desenharTudo(); };
     grade.appendChild(b);
@@ -517,13 +572,26 @@ function desenharAjustes() {
     $('#num-ajustes').textContent = '03';
     desenharAcoesSlide();
     const card = el('div', { className: 'layout-atual' });
-    card.innerHTML = `${quadro('feed', m.render(d))}<div><small>Layout</small><b>${m.nome}</b><button type="button" class="secundario">Trocar layout</button></div>`;
+    card.innerHTML = `${quadro('feed', m.render(d))}<div><small>Layout</small><b>${m.nome}</b>${paraQue(m) ? `<span class="sobre">${paraQue(m)}</span>` : ''}<button type="button" class="secundario">Trocar layout</button></div>`;
     card.querySelector('button').onclick = abrirJanelaLayout;
     box.appendChild(card);
     encaixarTodos(card);
   } else {
     $('#titulo-ajustes').textContent = 'Personalize';
+    const base = modeloPorId(chaveDados(m.id));
+    const cab = el('div', { className: 'sobre-modelo' });
+    cab.innerHTML = `<b>${base.nome.replace('Story · ', '')}</b>${paraQue(m) ? `<span>${paraQue(m)}</span>` : ''}`;
+    box.appendChild(cab);
     $('#num-ajustes').textContent = '02';
+  }
+
+  // assinatura: uma chave simples (a prévia já mostra a troca)
+  const mostraMarca = m.campos.includes('marca') && !('simbolo' in d && d.simbolo !== 'completo');
+  if (mostraMarca) {
+    const lab = el('label', { className: 'alternar chave-marca' });
+    lab.innerHTML = `<input type="checkbox" role="switch" ${d.marca === 'mono' ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>Usar o monograma no lugar do G · T</span>`;
+    lab.querySelector('input').onchange = e => { salvar('marca', e.target.checked ? 'mono' : 'gt'); desenharAjustes(); };
+    box.appendChild(lab);
   }
 
   // versão (mesmo modelo, outra disposição)
@@ -589,14 +657,14 @@ function desenharAjustes() {
     const def = CAMPO[c];
     if (!def) continue;
     if (c === 'parte' && !ehCarrossel()) continue;
-    if (c === 'marca' && 'simbolo' in d && d.simbolo !== 'completo') continue;   // assinatura só no G · T compacto
+    if (c === 'marca') continue;   // a assinatura é a chave no topo
     const valor = loja[c] ?? m.padrao[c] ?? '';
     const campo = el(def.tipo === 'area' || !def.tipo ? 'label' : 'div', { className: 'campo' });
     campo.appendChild(el('span', { className: 'rot' }, def.rot));
     if (def.tipo === 'cor') {
       const g = el('div', { className: 'cores' });
       g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', def.rot);
-      for (const cor of def.op) {
+      for (const cor of (c === 'fundo' && m.fundos) || def.op) {
         const b = el('button', { type: 'button', className: 'cor' + (valor === cor ? ' ativo' : ''), role: 'radio' });
         b.setAttribute('aria-checked', valor === cor);
         b.innerHTML = `<i style="background:${COR[cor]}"></i><span>${NOME_COR[cor]}</span>`;
@@ -638,8 +706,8 @@ function desenharAjustes() {
     }
     box.appendChild(campo);
   }
-  const temAjuste = box.children.length > 0;
-  if (!temAjuste) box.appendChild(el('p', { className: 'nada' }, 'Este modelo é só a foto. Arraste para enquadrar e use o zoom acima da prévia.'));
+  const temAjuste = [...box.children].some(c => !c.classList.contains('sobre-modelo'));
+  if (!temAjuste) box.appendChild(el('p', { className: 'nada' }, 'Aqui não há nada para preencher. Arraste a foto na prévia para enquadrar e use o zoom acima dela.'));
   $('#restaurar').hidden = !Object.keys(loja).some(k => !k.startsWith('posFoto'));
 }
 
@@ -648,7 +716,8 @@ function medirEspaco(campo, alvoEl) {
   const { m, d } = alvo();
   const n = folgaDoCampo(m, d, campo);
   alvoEl.classList.toggle('pouco', n < 15);
-  alvoEl.textContent = n >= 999 ? 'Espaço de sobra'
+  // só aparece quando está perto do limite, para não poluir
+  alvoEl.textContent = n >= 40 ? ''
     : n === 0 ? 'Sem espaço para mais texto'
     : `Cabem mais ~${n} caractere${n > 1 ? 's' : ''}`;
 }
@@ -795,13 +864,15 @@ async function definirFotoPost(slot, arquivo) {
     for (const id in E.dados) { delete E.dados[id][slot === 'foto' ? 'posFoto' : 'pos' + slot[0].toUpperCase() + slot.slice(1)]; }
     desenharModelos(); desenharTudo();
     avisar(slot === 'foto' ? 'Foto carregada. Agora escolha o modelo.' : `${NOME_FOTO[+slot.slice(4) - 1]} carregada.`);
-  } catch (e) { console.error(e); avisar('Não consegui abrir esta foto. Tente outra.'); }
+  } catch (e) { console.error(e); avisar(motivoFoto(arquivo)); }
 }
 
 async function adicionarAoBanco(arquivos) {
   if (!arquivos.length) return;
   avisar(`Carregando ${arquivos.length} foto${arquivos.length > 1 ? 's' : ''}…`);
-  for (const f of arquivos) { try { E.banco.push(await carregarFoto(f)); } catch (e) { console.error(e); } }
+  let falhou = null;
+  for (const f of arquivos) { try { E.banco.push(await carregarFoto(f)); } catch (e) { console.error(e); falhou = f; } }
+  if (falhou) { avisar(motivoFoto(falhou)); if (!E.banco.length) return; }
   preencherFotosVazias();
   desenharBanco(); desenharTudo();
   avisar(`${E.banco.length} foto${E.banco.length > 1 ? 's' : ''} no carrossel.`);

@@ -153,3 +153,24 @@ body { background: var(--fundo); letter-spacing: .003em; }
 .secundario.grande-sec { padding: 13px 18px; }
 /* "Enviar para o Instagram" só faz sentido em celular/tablet (no computador o menu não oferece o Instagram) */
 @media (hover: hover) and (pointer: fine) { #compartilhar { display: none !important; } }
+
+/* -------------------- chave do monograma e "para que serve" -------------------- */
+.chave-marca { font-size: 13px; padding: 10px 12px; background: #FFFDF8; border: 1px solid var(--linha); border-radius: var(--raio); }
+.sobre-modelo { display: grid; gap: 3px; padding-bottom: 14px; border-bottom: 1px solid var(--linha); }
+.sobre-modelo b { font-weight: 400; font-size: 19px; letter-spacing: -.005em; }
+.sobre-modelo span, .layout-atual .sobre { font-size: 13px; line-height: 1.4; color: var(--suave); }
+#fazer-tour { margin-bottom: 18px; }
+
+/* -------------------------------- tour -------------------------------- */
+.tour { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.tour-cartao { position: fixed; pointer-events: auto; width: min(340px, calc(100vw - 24px)); background: var(--pilao); color: var(--cal); padding: 18px 20px 16px; border-top: 3px solid var(--laterita); box-shadow: 0 24px 60px rgba(30,18,10,.4); display: grid; gap: 6px; }
+.tour-cartao small { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--saibro); }
+.tour-cartao b { font-weight: 400; font-size: 20px; }
+.tour-cartao p { margin: 0; font-size: 14px; line-height: 1.45; color: rgba(255,247,230,.85); }
+.tour-acoes { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; }
+.tour-acoes .link { margin: 0 auto 0 0; color: var(--saibro); }
+.tour-acoes .secundario { background: none; color: var(--cal); border-color: rgba(255,247,230,.3); }
+.tour-acoes .principal { padding: 9px 16px; font-size: 12px; }
+.tour-destaque { position: relative; z-index: 25; box-shadow: 0 0 0 3px var(--laterita), 0 0 0 9999px rgba(30,18,10,.55) !important; }
+@media (prefers-reduced-motion: no-preference) { .tour-cartao { animation: tourEntra .2s ease-out; } }
+@keyframes tourEntra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

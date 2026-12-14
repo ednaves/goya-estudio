@@ -47,7 +47,7 @@ MODELOS.push(
       const { w, h, m } = FORMATO.feed, c = PAR[d.fundo], cap = 96, mw = larguraMonograma(cap);
       return tela('feed', d.fundo,
         monograma(m, m, cap, c.simbolo) +
-        info(m + mw + 56, m + 4, w - 2 * m - mw - 56, c.texto, 15, true) +
+        info(m + mw + 56, m + cap / 2 - alturaInfo(15) / 2, w - 2 * m - mw - 56, c.texto, 15, true) +
         texto(m, m - 14, w - 2 * m, d.titulo, { tam: 92, cor: c.texto, base: true }));
     },
   }),

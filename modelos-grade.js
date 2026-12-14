@@ -98,6 +98,47 @@ for (const n of [2, 3, 4]) {
   });
 }
 
+/* ------------------------- Foto com moldura (1 foto) ------------------------- */
+// O branco aqui é só para moldura (a marca usa o cal); o resto da paleta também vale.
+COR.branco = '#FFFFFF';
+PAR.branco = { ...PAR.cal };
+const FUNDOS_MOLDURA = ['cal', 'branco', 'saibro', 'pilao', 'laterita'];
+// retângulos em frações da arte inteira [x0, y0, x1, y1]
+const MOLDURAS = {
+  feed: {
+    fina:      { nome: 'Moldura fina',      r: [0.059, 0.047, 0.941, 0.953] },
+    larga:     { nome: 'Moldura larga',     r: [0.13, 0.104, 0.87, 0.896] },
+    polaroid:  { nome: 'Base mais alta',    r: [0.059, 0.047, 0.941, 0.80] },
+    quadrada:  { nome: 'Quadrada',          r: [0.096, 0.177, 0.904, 0.823] },
+    paisagem:  { nome: 'Paisagem',          r: [0.059, 0.265, 0.941, 0.735] },
+    retrato:   { nome: 'Retrato estreito',  r: [0.22, 0.13, 0.78, 0.87] },
+    deslocada: { nome: 'Deslocada',         r: [0.059, 0.047, 0.70, 0.70] },
+    alto:      { nome: 'Foto no alto',      r: [0.059, 0.047, 0.941, 0.56] },
+  },
+  story: {
+    fina:      { nome: 'Moldura fina',      r: [0.067, 0.104, 0.933, 0.86] },
+    larga:     { nome: 'Moldura larga',     r: [0.13, 0.15, 0.87, 0.82] },
+    quadrada:  { nome: 'Quadrada',          r: [0.067, 0.26, 0.933, 0.747] },
+    retrato:   { nome: 'Retrato',           r: [0.13, 0.17, 0.87, 0.73] },
+    paisagem:  { nome: 'Paisagem',          r: [0.067, 0.33, 0.933, 0.66] },
+  },
+};
+for (const fmt of ['feed', 'story']) {
+  const lista = MOLDURAS[fmt], primeiro = 'fina';
+  MODELOS.push({
+    id: fmt === 'feed' ? 'g01' : 's16', nome: fmt === 'feed' ? 'Foto com moldura' : 'Story · Foto com moldura',
+    formato: fmt, serie: 'grade',
+    campos: ['moldura', 'foto', 'posFoto', 'fundo'],
+    padrao: { moldura: primeiro, fundo: 'cal' },
+    molduras: Object.fromEntries(Object.entries(lista).map(([k, v]) => [k, v.nome])),
+    fundos: FUNDOS_MOLDURA,
+    render(d) {
+      const { w, h } = FORMATO[fmt], [x0, y0, x1, y1] = (lista[d.moldura] || lista[primeiro]).r;
+      return tela(fmt, d.fundo, foto(d.foto, w * x0, h * y0, w * (x1 - x0), h * (y1 - y0), d.posFoto));
+    },
+  });
+}
+
 /* --------------------------- Foto + selo (monograma) --------------------------- */
 const CANTOS = { 'inf-dir': 'Embaixo à direita', 'inf-esq': 'Embaixo à esquerda', 'sup-dir': 'Em cima à direita', 'sup-esq': 'Em cima à esquerda' };
 function renderSelo(fmt, d) {

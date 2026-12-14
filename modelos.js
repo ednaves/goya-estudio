@@ -308,7 +308,7 @@ const MODELOS = [
       return tela('feed', d.fundo,
         texto(m, m - 10, w - 2 * m, d.titulo, { tam: 92, cor: c.texto }) +
         monograma(m, h - m - cap, cap, c.simbolo) +
-        info(m + mw + 56, h - m - alturaInfo() - 4, w - 2 * m - mw - 56, c.texto, 15, true));
+        info(m + mw + 56, h - m - cap / 2 - alturaInfo(15) / 2, w - 2 * m - mw - 56, c.texto, 15, true));   // centrado na altura do G · T
     },
   },
 
