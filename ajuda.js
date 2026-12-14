@@ -20,7 +20,6 @@ const PASSOS_TOUR = [
   { alvo: '.esquerda', titulo: 'Escolha o modelo', texto: 'Os botões de cima filtram os modelos. Passe o mouse em um modelo para ver para que ele serve. Na dúvida, comece por "Só fotos".' },
   { alvo: '.direita', titulo: 'Personalize', texto: 'Aqui você troca textos, cores e versões do modelo. O texto nunca passa do espaço, então pode escrever sem medo.' },
   { alvo: '.publicar', titulo: 'Baixe ou salve', texto: 'Baixe a imagem pronta para o Instagram, ou salve para continuar depois.' },
-  { alvo: '#abrir-plano', titulo: 'Planeje a grade', texto: 'Veja como o perfil vai ficar com os próximos posts antes de publicar, com os fixados no lugar.' },
   { alvo: '#abrir-historico', titulo: 'Meus posts', texto: 'Tudo o que você salvou ou baixou fica aqui, para abrir de novo.' },
   { alvo: '#rever-tour', titulo: 'Ajuda sempre à mão', texto: 'Toque aqui para rever este passo a passo ou ler o guia de como deixar o perfil bonito.' },
 ];
